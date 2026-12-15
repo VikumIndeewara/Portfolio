@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { motion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
-import type { Project, ProjectLinkKind, ProjectMotif } from "@/content/site";
+import { site, type Project, type ProjectLinkKind, type ProjectMotif } from "@/content/site";
 import { ExternalIcon, GitHubIcon, ImageIcon } from "@/components/ui/Icons";
 import { usePrefersReducedMotion } from "@/components/ui/usePrefersReducedMotion";
 
@@ -240,7 +240,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
             <MotifThumbnail motif={project.motif} />
           )}
         </motion.div>
-        <span className="absolute left-3 top-3 rounded bg-bg/80 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted backdrop-blur">
+        <span aria-hidden="true" className="absolute left-3 top-3 rounded bg-bg/80 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted backdrop-blur">
           P.{String(index + 1).padStart(2, "0")}
         </span>
       </div>
@@ -251,7 +251,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-muted">{project.summary}</p>
 
-        <ul aria-label="Tags" className="mt-5 flex flex-wrap gap-2">
+        <ul aria-label={site.a11y.projectTags} className="mt-5 flex flex-wrap gap-2">
           {project.tags.map((tag) => (
             <li
               key={tag}
@@ -272,7 +272,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`${link.label}: ${project.title} (opens in a new tab)`}
+                  aria-label={`${site.a11y.projectLink(link.label, project.title)} ${site.a11y.newTabSuffix}`}
                   className="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-accent"
                 >
                   <Icon className="h-4 w-4" />

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
 import Reveal, { Stagger, StaggerItem } from "@/components/ui/Reveal";
+import SectionHeading from "@/components/ui/SectionHeading";
 import GridBackdrop from "@/components/ui/GridBackdrop";
 import { DownloadIcon, GitHubIcon, LinkedInIcon, MailIcon } from "@/components/ui/Icons";
 
@@ -32,7 +33,7 @@ function ExternalButton({ href, label, ariaLabel, icon, download }: ExternalButt
 }
 
 export default function Contact() {
-  const { contact, email, linkedin, github, cvUrl, name } = site;
+  const { contact, email, linkedin, github, cvUrl, name, a11y } = site;
 
   return (
     <section
@@ -43,24 +44,12 @@ export default function Contact() {
     >
       <GridBackdrop />
       <div className="relative mx-auto w-full max-w-6xl px-6">
-        <Reveal>
-          <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-accent">
-            <span>
-              {String(site.nav.findIndex((l) => l.id === "contact") + 1).padStart(2, "0")} /{" "}
-              {contact.heading}
-            </span>
-            <span aria-hidden="true" className="h-px w-12 bg-accent/40" />
-          </p>
-        </Reveal>
-
-        <Reveal delay={0.05}>
-          <h2
-            id="contact-heading"
-            className="mt-3 text-5xl font-bold tracking-tight text-text sm:text-6xl md:text-7xl"
-          >
-            {contact.title}<span className="text-accent">.</span>
-          </h2>
-        </Reveal>
+        <SectionHeading
+          id="contact"
+          title={contact.title}
+          headingId="contact-heading"
+          variant="display"
+        />
 
         <Reveal delay={0.15}>
           <p className="mt-6 max-w-xl text-lg text-muted md:text-xl">{contact.invitation}</p>
@@ -69,7 +58,7 @@ export default function Contact() {
         <Reveal delay={0.25}>
           <a
             href={`mailto:${email}`}
-            aria-label={`Email ${name} at ${email}`}
+            aria-label={a11y.emailLink(name, email)}
             className="group mt-10 inline-flex max-w-full items-center gap-3 break-all text-xl font-semibold text-text transition-colors hover:text-accent sm:text-4xl md:text-5xl"
           >
             <MailIcon className="h-6 w-6 shrink-0 text-accent sm:h-9 sm:w-9" />
@@ -84,7 +73,7 @@ export default function Contact() {
             <ExternalButton
               href={linkedin}
               label={contact.linkLabels.linkedin}
-              ariaLabel={`${name} on LinkedIn (opens in a new tab)`}
+              ariaLabel={`${a11y.profileLink(name, contact.linkLabels.linkedin)} ${a11y.newTabSuffix}`}
               icon={<LinkedInIcon className="h-4 w-4" />}
             />
           </StaggerItem>
@@ -92,7 +81,7 @@ export default function Contact() {
             <ExternalButton
               href={github}
               label={contact.linkLabels.github}
-              ariaLabel={`${name} on GitHub (opens in a new tab)`}
+              ariaLabel={`${a11y.profileLink(name, contact.linkLabels.github)} ${a11y.newTabSuffix}`}
               icon={<GitHubIcon className="h-4 w-4" />}
             />
           </StaggerItem>
@@ -101,7 +90,7 @@ export default function Contact() {
               <ExternalButton
                 href={cvUrl}
                 label={contact.linkLabels.cv}
-                ariaLabel={`Download ${name}'s CV (PDF)`}
+                ariaLabel={a11y.cvLink(contact.linkLabels.cv, name)}
                 icon={<DownloadIcon className="h-4 w-4" />}
                 download
               />

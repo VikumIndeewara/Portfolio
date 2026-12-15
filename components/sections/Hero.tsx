@@ -13,6 +13,9 @@ import { usePrefersReducedMotion } from "@/components/ui/usePrefersReducedMotion
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+/** The scroll cue jumps to the About section (falls back to the first nav link). */
+const SCROLL_TARGET = site.nav.find((l) => l.id === "about") ?? site.nav[0];
+
 /* ------------------------------------------------------------------ */
 /* Decorative chart geometry (deterministic so SSR and client match)   */
 /* ------------------------------------------------------------------ */
@@ -351,8 +354,8 @@ function HeroContent({ reduce }: HeroContentProps) {
 
       {/* Scroll cue */}
       <motion.a
-        href="#about"
-        aria-label="Scroll to About"
+        href={`#${SCROLL_TARGET.id}`}
+        aria-label={site.a11y.scrollTo(SCROLL_TARGET.label)}
         {...fadeUp(wordsEnd + 0.6)}
         className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 rounded-full border border-border p-3 text-muted transition-colors hover:border-accent hover:text-accent"
       >
@@ -386,7 +389,7 @@ export default function Hero() {
     <section
       id="top"
       data-section="Hero"
-      aria-label="Introduction"
+      aria-label={site.a11y.heroRegion}
       className="relative isolate overflow-hidden"
     >
       <GridBackdrop />

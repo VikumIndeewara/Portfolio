@@ -7,7 +7,14 @@ interface SectionHeadingProps {
   /** Element id for the heading, for aria-labelledby on the section. */
   headingId: string;
   className?: string;
+  /** "display" renders a larger heading with an accent full stop (Contact). */
+  variant?: "default" | "display";
 }
+
+const TITLE_CLASS: Record<NonNullable<SectionHeadingProps["variant"]>, string> = {
+  default: "text-3xl sm:text-4xl md:text-5xl",
+  display: "text-5xl sm:text-6xl md:text-7xl",
+};
 
 /** Mono index label ("02 / Projects") above a bold section heading. */
 export default function SectionHeading({
@@ -15,6 +22,7 @@ export default function SectionHeading({
   title,
   headingId,
   className = "",
+  variant = "default",
 }: SectionHeadingProps) {
   const index = site.nav.findIndex((link) => link.id === id) + 1;
   const label = site.nav.find((link) => link.id === id)?.label ?? title;
@@ -29,9 +37,10 @@ export default function SectionHeading({
       </p>
       <h2
         id={headingId}
-        className="mt-3 text-3xl font-bold tracking-tight text-text sm:text-4xl md:text-5xl"
+        className={`mt-3 font-bold tracking-tight text-text ${TITLE_CLASS[variant]}`}
       >
         {title}
+        {variant === "display" && <span className="text-accent">.</span>}
       </h2>
     </Reveal>
   );

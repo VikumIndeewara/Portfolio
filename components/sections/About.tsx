@@ -17,7 +17,7 @@ function MonogramPlaceholder({ name }: { name: string }) {
   return (
     <div
       role="img"
-      aria-label={`${name} monogram`}
+      aria-label={site.a11y.monogram(name)}
       className="relative flex h-full w-full items-center justify-center overflow-hidden bg-surface"
     >
       <div
@@ -60,7 +60,7 @@ function MonogramPlaceholder({ name }: { name: string }) {
         aria-hidden="true"
         className="absolute bottom-3 left-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted"
       >
-        fig. 01 — portrait
+        {site.a11y.portraitCaption}
       </span>
     </div>
   );

@@ -6,6 +6,8 @@ import { site, type SectionId } from "@/content/site";
 import { usePrefersReducedMotion } from "@/components/ui/usePrefersReducedMotion";
 
 const SCROLL_THRESHOLD = 8;
+/** Matches Tailwind's `md` breakpoint, where the desktop links take over. */
+const DESKTOP_QUERY = "(min-width: 768px)";
 
 function subscribeScroll(onChange: () => void): () => void {
   window.addEventListener("scroll", onChange, { passive: true });
@@ -60,6 +62,7 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
   // Close the mobile menu on Escape and return focus to the toggle.
   useEffect(() => {
@@ -74,6 +77,30 @@ export default function Nav() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // Close the mobile menu once the viewport reaches the desktop breakpoint.
+  useEffect(() => {
+    if (!open) return;
+    // The toggle is hidden at this breakpoint, so the menu only opens below it.
+    const mql = window.matchMedia(DESKTOP_QUERY);
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setOpen(false);
+    };
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, [open]);
+
+  // Close the mobile menu on a pointer press outside the header.
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.target instanceof Node && !headerRef.current?.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
+
   const solid = scrolled || open;
   const underlineTransition = reduce
     ? { duration: 0 }
@@ -81,6 +108,7 @@ export default function Nav() {
 
   return (
     <header
+      ref={headerRef}
       data-section="Nav"
       className={`sticky top-0 z-50 w-full border-b transition-colors duration-300 ${
         solid
@@ -88,117 +116,116 @@ export default function Nav() {
           : "border-transparent bg-transparent"
       }`}
     >
-      <nav
-        aria-label="Primary"
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6"
-      >
-        <a
-          href="#top"
-          onClick={() => setOpen(false)}
-          className="group flex min-h-11 items-center gap-2 font-semibold tracking-tight text-text"
-        >
-          <span
-            aria-hidden="true"
-            className="inline-block h-2 w-2 rounded-full bg-accent shadow-[0_0_12px_var(--accent)] transition-transform group-hover:scale-125"
-          />
-          {site.name}
-        </a>
-
-        {/* Desktop links */}
-        <ul className="hidden items-center gap-1 md:flex">
-          {site.nav.map((link) => {
-            const isActive = active === link.id;
-            return (
-              <li key={link.id}>
-                <a
-                  href={`#${link.id}`}
-                  aria-current={isActive ? "true" : undefined}
-                  className={`relative flex h-11 items-center px-3 font-mono text-sm transition-colors ${
-                    isActive ? "text-text" : "text-muted hover:text-text"
-                  }`}
-                >
-                  {link.label}
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-underline"
-                      aria-hidden="true"
-                      transition={underlineTransition}
-                      className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]"
-                    />
-                  )}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-
-        {/* Mobile toggle */}
-        <button
-          ref={buttonRef}
-          type="button"
-          aria-expanded={open}
-          aria-controls={menuId}
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((o) => !o)}
-          className="relative -mr-2 flex h-11 w-11 items-center justify-center rounded-md text-text hover:bg-surface md:hidden"
-        >
-          <span aria-hidden="true" className="relative block h-3.5 w-5">
-            <span
-              className={`absolute left-0 h-0.5 w-5 rounded bg-current transition-all duration-200 ${
-                open ? "top-1.5 rotate-45" : "top-0"
-              }`}
-            />
-            <span
-              className={`absolute left-0 top-1.5 h-0.5 w-5 rounded bg-current transition-opacity duration-200 ${
-                open ? "opacity-0" : "opacity-100"
-              }`}
-            />
-            <span
-              className={`absolute left-0 h-0.5 w-5 rounded bg-current transition-all duration-200 ${
-                open ? "top-1.5 -rotate-45" : "top-3"
-              }`}
-            />
-          </span>
-        </button>
-      </nav>
-
-      {/* Mobile panel */}
-      <div id={menuId} className="md:hidden">
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            key="mobile-menu"
-            initial={reduce ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="border-t border-border bg-bg/95 backdrop-blur-md"
+      <nav aria-label={site.a11y.primaryNav}>
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+          <a
+            href="#top"
+            onClick={() => setOpen(false)}
+            className="group flex min-h-11 items-center gap-2 font-semibold tracking-tight text-text"
           >
-            <ul className="mx-auto flex max-w-6xl flex-col px-6 py-3">
-              {site.nav.map((link) => {
-                const isActive = active === link.id;
-                return (
-                  <li key={link.id}>
-                    <a
-                      href={`#${link.id}`}
-                      onClick={() => setOpen(false)}
-                      aria-current={isActive ? "true" : undefined}
-                      className={`flex items-center gap-3 border-l-2 py-3 pl-4 font-mono text-sm transition-colors ${
-                        isActive
-                          ? "border-accent text-text"
-                          : "border-transparent text-muted hover:text-text"
-                      }`}
-                    >
-                      {link.label}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      </div>
+            <span
+              aria-hidden="true"
+              className="inline-block h-2 w-2 rounded-full bg-accent shadow-[0_0_12px_var(--accent)] transition-transform group-hover:scale-125"
+            />
+            {site.name}
+          </a>
+
+          {/* Desktop links */}
+          <ul className="hidden items-center gap-1 md:flex">
+            {site.nav.map((link) => {
+              const isActive = active === link.id;
+              return (
+                <li key={link.id}>
+                  <a
+                    href={`#${link.id}`}
+                    aria-current={isActive ? "location" : undefined}
+                    className={`relative flex h-11 items-center px-3 font-mono text-sm transition-colors ${
+                      isActive ? "text-text" : "text-muted hover:text-text"
+                    }`}
+                  >
+                    {link.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-underline"
+                        aria-hidden="true"
+                        transition={underlineTransition}
+                        className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]"
+                      />
+                    )}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+
+          {/* Mobile toggle */}
+          <button
+            ref={buttonRef}
+            type="button"
+            aria-expanded={open}
+            aria-controls={menuId}
+            aria-label={open ? site.a11y.closeMenu : site.a11y.openMenu}
+            onClick={() => setOpen((o) => !o)}
+            className="relative -mr-2 flex h-11 w-11 items-center justify-center rounded-md text-text hover:bg-surface md:hidden"
+          >
+            <span aria-hidden="true" className="relative block h-3.5 w-5">
+              <span
+                className={`absolute left-0 h-0.5 w-5 rounded bg-current transition-all duration-200 ${
+                  open ? "top-1.5 rotate-45" : "top-0"
+                }`}
+              />
+              <span
+                className={`absolute left-0 top-1.5 h-0.5 w-5 rounded bg-current transition-opacity duration-200 ${
+                  open ? "opacity-0" : "opacity-100"
+                }`}
+              />
+              <span
+                className={`absolute left-0 h-0.5 w-5 rounded bg-current transition-all duration-200 ${
+                  open ? "top-1.5 -rotate-45" : "top-3"
+                }`}
+              />
+            </span>
+          </button>
+        </div>
+
+        {/* Mobile panel (always present so aria-controls resolves) */}
+        <div id={menuId} className="md:hidden">
+          <AnimatePresence initial={false}>
+            {open && (
+              <motion.div
+                key="mobile-menu"
+                initial={reduce ? false : { opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+                className="border-t border-border bg-bg/95 backdrop-blur-md"
+              >
+                <ul className="mx-auto flex max-w-6xl flex-col px-6 py-3">
+                  {site.nav.map((link) => {
+                    const isActive = active === link.id;
+                    return (
+                      <li key={link.id}>
+                        <a
+                          href={`#${link.id}`}
+                          onClick={() => setOpen(false)}
+                          aria-current={isActive ? "location" : undefined}
+                          className={`flex items-center gap-3 border-l-2 py-3 pl-4 font-mono text-sm transition-colors ${
+                            isActive
+                              ? "border-accent text-text"
+                              : "border-transparent text-muted hover:text-text"
+                          }`}
+                        >
+                          {link.label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </nav>
     </header>
   );
 }

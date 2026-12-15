@@ -96,6 +96,24 @@ export interface Footer {
   backToTop: string;
 }
 
+/** Screen-reader-only and decorative labels used by components. */
+export interface A11yLabels {
+  primaryNav: string;
+  openMenu: string;
+  closeMenu: string;
+  heroRegion: string;
+  scrollTo: (sectionLabel: string) => string;
+  /** Small caption on the About portrait placeholder (decorative). */
+  portraitCaption: string;
+  monogram: (name: string) => string;
+  emailLink: (name: string, email: string) => string;
+  profileLink: (name: string, network: string) => string;
+  cvLink: (visibleLabel: string, name: string) => string;
+  projectTags: string;
+  projectLink: (linkLabel: string, projectTitle: string) => string;
+  newTabSuffix: string;
+}
+
 export interface Site {
   name: string;
   title: string;
@@ -114,6 +132,7 @@ export interface Site {
   skills: SkillGroup[];
   contact: Contact;
   footer: Footer;
+  a11y: A11yLabels;
 }
 
 const name = "Your Name"; // TODO: replace
@@ -136,7 +155,9 @@ export const site: Site = {
   ],
 
   hero: {
+    // TODO: replace
     role: "Statistics & Operations Research student · builds data and ML tools",
+    // TODO: replace
     tagline:
       "I like turning messy questions into models, and models into tools people can actually use.",
     primaryCta: { label: "View projects", href: "#projects" },
@@ -145,15 +166,16 @@ export const site: Site = {
 
   about: {
     heading: "About",
+    // TODO: replace
     paragraphs: [
       "I study Statistics and Operations Research at the University of Peradeniya, where I work with probability, statistical modelling and optimisation.",
       "Outside the syllabus I'm interested in optimisation problems with real constraints, applied machine learning (especially retrieval-augmented generation), and building small tools that make data easier to work with.",
       "I also spend time behind a camera with the university media club, which keeps me thinking about how to communicate ideas clearly.",
     ],
     facts: [
-      { label: "Degree", value: "BSc, Statistics & Operations Research" },
+      { label: "Degree", value: "BSc, Statistics & Operations Research" }, // TODO: replace
       { label: "Location", value: "Sri Lanka" }, // TODO: replace if needed
-      { label: "Currently exploring", value: "Retrieval-augmented generation" },
+      { label: "Currently exploring", value: "Retrieval-augmented generation" }, // TODO: replace
     ],
     headshot: null, // TODO: replace with { src: "/images/headshot.jpg", alt: "..." }
   },
@@ -164,9 +186,10 @@ export const site: Site = {
     {
       slug: "rag-lecture-notes",
       title: "RAG chatbot over lecture notes",
+      // TODO: replace
       summary:
         "Question-answering over course material using retrieval-augmented generation.",
-      tags: ["Python", "LLMs", "Embeddings", "Vector search"],
+      tags: ["Python", "LLMs", "Embeddings", "Vector search"], // TODO: replace
       links: [], // TODO: add repo / demo links if public
       thumbnail: null,
       motif: "network",
@@ -174,9 +197,10 @@ export const site: Site = {
     {
       slug: "goal-programming-manufacturer",
       title: "Goal programming model for a manufacturer",
+      // TODO: replace
       summary:
         "A multi-objective optimisation model for production planning.",
-      tags: ["Operations Research", "Goal programming", "LP solver"],
+      tags: ["Operations Research", "Goal programming", "LP solver"], // TODO: replace
       links: [], // TODO: add repo link if public
       thumbnail: null,
       motif: "chart",
@@ -184,9 +208,10 @@ export const site: Site = {
     {
       slug: "perabeats-media",
       title: "Perabeats media club",
+      // TODO: replace
       summary:
         "Video and photo production for the university media club.",
-      tags: ["Video editing", "Photography", "Creative direction"],
+      tags: ["Video editing", "Photography", "Creative direction"], // TODO: replace
       links: [], // TODO: add gallery / channel link if public
       thumbnail: null,
       motif: "camera",
@@ -212,12 +237,28 @@ export const site: Site = {
   contact: {
     heading: "Contact",
     title: "Let's talk",
-    invitation: "Open to internships and collaborations",
+    invitation: "Open to internships and collaborations", // TODO: replace
     linkLabels: { linkedin: "LinkedIn", github: "GitHub", cv: "Download CV" },
   },
 
   footer: {
     builtWith: "Built with Next.js",
     backToTop: "Back to top",
+  },
+
+  a11y: {
+    primaryNav: "Primary",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    heroRegion: "Introduction",
+    scrollTo: (sectionLabel) => `Scroll to ${sectionLabel}`,
+    portraitCaption: "fig. 01 — portrait",
+    monogram: (name) => `${name} monogram`,
+    emailLink: (name, email) => `Email ${name} at ${email}`,
+    profileLink: (name, network) => `${name} on ${network}`,
+    cvLink: (visibleLabel, name) => `${visibleLabel} (PDF) of ${name}`,
+    projectTags: "Tags",
+    projectLink: (linkLabel, projectTitle) => `${linkLabel}: ${projectTitle}`,
+    newTabSuffix: "(opens in a new tab)",
   },
 };
