@@ -17,7 +17,10 @@ export interface TraceGitInfo {
 
 export interface TraceStep {
   id: string;
+  /** Display role name (see ROLE_ORDER). */
   role: string;
+  /** The role name as originally written in the raw log. */
+  loggedRole?: string | null;
   action: string;
   result: string;
   /** Usually a TraceStatus; anything else is shown as-is. */
@@ -66,17 +69,29 @@ export interface BuildTrace {
   invalid: { line: number; error: string }[];
 }
 
-/** Validated categorical palette for the dark surface, in fixed order. */
-export const ROLE_ORDER = ["orchestrator", "builder", "designer", "reviewer"] as const;
+/**
+ * Role display names, in fixed palette order. scripts/build-trace.mjs maps the raw log names
+ * (builder, reviewer, designer) to these; the originals are kept on each step as `loggedRole`.
+ */
+export const ROLE_ORDER = [
+  "orchestrator",
+  "implementation-worker",
+  "quality-reviewer",
+  "ui-design-director",
+] as const;
 
-const ROLE_COLORS: Record<string, string> = {
-  orchestrator: "#338ced",
-  builder: "#e76624",
-  designer: "#00a888",
-  reviewer: "#d28e05",
+/** Role colours for the dark surface. orchestrator is near-white: put dark text (#111) on it. */
+export const ROLE_COLORS: Record<string, string> = {
+  orchestrator: "#f4f4f5",
+  "implementation-worker": "#fb923c",
+  "quality-reviewer": "#34d399",
+  "ui-design-director": "#a78bfa",
 };
 
-export const UNKNOWN_ROLE_COLOR = "#8b98a5";
+export const UNKNOWN_ROLE_COLOR = "#9ca3af";
+
+/** Text colour for labels drawn on a role-colour fill (all fills are light). */
+export const ROLE_FILL_TEXT_COLOR = "#111";
 
 export const STATUS_COLORS = {
   ok: "#0aac23",

@@ -2,6 +2,7 @@
 
 import { useState, type KeyboardEvent } from "react";
 import {
+  ROLE_FILL_TEXT_COLOR,
   STATUS_COLORS,
   formatDuration,
   formatTimeUtc,
@@ -188,7 +189,11 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
                       style={{ backgroundColor: roleColor(bar.role) }}
                     >
                       {bar.showLabel && (
-                        <span aria-hidden="true" className="font-mono text-[11px] font-semibold text-bg">
+                        <span
+                          aria-hidden="true"
+                          className="font-mono text-[11px] font-semibold"
+                          style={{ color: ROLE_FILL_TEXT_COLOR }}
+                        >
                           {bar.id}
                         </span>
                       )}

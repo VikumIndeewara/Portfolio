@@ -217,6 +217,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
     <motion.article
       key={reduce ? "static" : "animated"}
       aria-labelledby={headingId}
+      data-tour-target=""
       variants={reduce ? undefined : cardVariants}
       initial={reduce ? undefined : "rest"}
       animate={reduce ? undefined : "rest"}

@@ -95,7 +95,7 @@ export default function About() {
 
           <dl className="mt-8 grid gap-px overflow-hidden rounded-lg border border-border bg-border font-mono text-sm sm:grid-cols-3">
             {about.facts.map((fact) => (
-              <div key={fact.label} className="bg-bg p-4">
+              <div key={fact.label} data-tour-target="" className="bg-bg p-4">
                 <dt className="text-[11px] uppercase tracking-[0.18em] text-muted">
                   {fact.label}
                 </dt>
@@ -106,7 +106,10 @@ export default function About() {
         </Reveal>
 
         <Reveal direction="right" delay={0.1}>
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-xl border border-border">
+          <div
+            data-tour-target=""
+            className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-xl border border-border"
+          >
             {about.headshot ? (
               <Image
                 src={about.headshot.src}

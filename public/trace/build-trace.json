@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T18:21:14.174Z",
+  "generatedAt": "2026-12-15T18:50:57.420Z",
   "source": "trace/trace.jsonl",
   "totals": {
     "steps": 16,
@@ -15,9 +15,9 @@
     },
     "byRole": {
       "orchestrator": 5,
-      "builder": 8,
-      "designer": 1,
-      "reviewer": 2
+      "implementation-worker": 8,
+      "ui-design-director": 1,
+      "quality-reviewer": 2
     },
     "bySection": {
       "Hero": 10,
@@ -38,7 +38,7 @@
   },
   "repo": {
     "branch": "feat/homepage",
-    "head": "49cdc11",
+    "head": "b8944a8",
     "remoteUrl": "https://github.com/VikumIndeewara/Portfolio",
     "commits": [
       {
@@ -242,6 +242,16 @@
         "steps": [
           "s16"
         ]
+      },
+      {
+        "hash": "b8944a880f6a0440afc0cd5ca25700448135f952",
+        "shortHash": "b8944a8",
+        "date": "2026-12-15T23:51:20+05:30",
+        "subject": "chore: update trace log and regenerate build-trace.json",
+        "filesChanged": 2,
+        "insertions": 130,
+        "deletions": 18,
+        "steps": []
       }
     ]
   },
@@ -262,6 +272,7 @@
         "Skills",
         "Contact"
       ],
+      "loggedRole": "orchestrator",
       "durationSeconds": 29,
       "git": null
     },
@@ -275,12 +286,13 @@
       "end": "2026-12-15T17:15:50Z",
       "commit": null,
       "sections": [],
+      "loggedRole": "orchestrator",
       "durationSeconds": 10,
       "git": null
     },
     {
       "id": "s03",
-      "role": "builder",
+      "role": "implementation-worker",
       "action": "Install framer-motion; theme tokens, layout, content/site.ts, Reveal/Stagger, GridBackdrop, placeholder page",
       "result": "framer-motion 15.0.3 installed; tsc + eslint pass (verified by orchestrator). Added data-scroll-behavior=smooth per Next 16 docs. Flagged possible hydration mismatch in Reveal under reduced motion",
       "status": "ok",
@@ -288,6 +300,7 @@
       "end": "2026-12-15T17:18:06Z",
       "commit": "114160e",
       "sections": [],
+      "loggedRole": "builder",
       "durationSeconds": 136,
       "git": {
         "hash": "114160ea77b4df91014e17a3a6da48832bf21539",
@@ -301,7 +314,7 @@
     },
     {
       "id": "s04",
-      "role": "builder",
+      "role": "implementation-worker",
       "action": "Build Nav + Hero (animated plot, word-by-word headline, scroll parallax) and fix Reveal hydration mismatch",
       "result": "Built Nav.tsx, Hero.tsx, usePrefersReducedMotion hook; Reveal now renders the same element on server and client. tsc + eslint pass",
       "status": "ok",
@@ -312,6 +325,7 @@
         "Nav",
         "Hero"
       ],
+      "loggedRole": "builder",
       "durationSeconds": 175,
       "git": {
         "hash": "eba3a5bbe890f726b1d25e97e2d0dc4338c21252",
@@ -325,7 +339,7 @@
     },
     {
       "id": "s05",
-      "role": "builder",
+      "role": "implementation-worker",
       "action": "Build About, Projects (ProjectCard), Skills, Contact, Footer",
       "result": "Built 4 sections + ProjectCard, SectionHeading, Icons, Footer (year via 'use cache' because Cache Components is on). tsc + eslint pass. Some headings hardcoded, not yet in site.ts",
       "status": "ok",
@@ -339,6 +353,7 @@
         "Contact",
         "Footer"
       ],
+      "loggedRole": "builder",
       "durationSeconds": 170,
       "git": {
         "hash": "eba3a5bbe890f726b1d25e97e2d0dc4338c21252",
@@ -366,6 +381,7 @@
         "Skills",
         "Contact"
       ],
+      "loggedRole": "orchestrator",
       "durationSeconds": 45,
       "git": {
         "hash": "eba3a5bbe890f726b1d25e97e2d0dc4338c21252",
@@ -379,7 +395,7 @@
     },
     {
       "id": "s07",
-      "role": "designer",
+      "role": "ui-design-director",
       "action": "Polish pass: spacing rhythm, responsive, contrast, motion timing, move hardcoded copy to site.ts, accent-driven card glow",
       "result": "Copy moved to site.ts; .card-glow uses --accent; hero motion shortened (chart done ~1.8s); tap targets >=44px; tick labels contrast 3.76->6.53; all text AA. Build passes (re-verified by orchestrator)",
       "status": "ok",
@@ -395,6 +411,7 @@
         "Contact",
         "Footer"
       ],
+      "loggedRole": "designer",
       "durationSeconds": 125,
       "git": {
         "hash": "118131da083b4aaa5c40eb41e8bb9296a839f900",
@@ -408,7 +425,7 @@
     },
     {
       "id": "s08",
-      "role": "reviewer",
+      "role": "quality-reviewer",
       "action": "Review feat/homepage diff: build, hydration, a11y, layout at 360px, data-section/ids, hardcoded copy",
       "result": "tsc/eslint/build pass; no blocking bugs. Found 3 a11y issues (mobile menu outside nav landmark, CSS transitions ignore reduced motion, content hidden until hydration) and several nits (hardcoded aria copy, missing TODO markers, P.01 label read aloud, menu stays open past md)",
       "status": "ok",
@@ -423,12 +440,13 @@
         "Skills",
         "Contact"
       ],
+      "loggedRole": "reviewer",
       "durationSeconds": 62,
       "git": null
     },
     {
       "id": "s09",
-      "role": "builder",
+      "role": "implementation-worker",
       "action": "Fix reviewer findings: mobile menu landmark, CSS reduced-motion, no-JS visibility, aria labels to site.ts, TODO markers, misc nits",
       "result": "All 7 fixes in. noscript selector targets framer's opacity:0.001 (requested opacity:0 selector would have missed all 63 hidden elements). tsc/eslint/build pass, re-verified by orchestrator",
       "status": "fixed",
@@ -442,6 +460,7 @@
         "Projects",
         "Contact"
       ],
+      "loggedRole": "builder",
       "durationSeconds": 164,
       "git": {
         "hash": "1e23e18c3ed9b882f50899f2dc0b4f84ea46030b",
@@ -469,6 +488,7 @@
         "Projects",
         "Contact"
       ],
+      "loggedRole": "orchestrator",
       "durationSeconds": 29,
       "git": {
         "hash": "4a9506e8e6704ee02c3e66f650387e0daf69a879",
@@ -492,6 +512,7 @@
       "sections": [
         "About"
       ],
+      "loggedRole": "orchestrator",
       "durationSeconds": 29,
       "git": {
         "hash": "3f50dc7b6e17645e799a99519ef540755d3752c3",
@@ -505,7 +526,7 @@
     },
     {
       "id": "s12",
-      "role": "builder",
+      "role": "implementation-worker",
       "action": "Write scripts/build-trace.mjs: read trace.jsonl, enrich with git commit info, compute totals, write public/trace/build-trace.json; add npm run trace",
       "result": "Script added (Node built-ins, execFileSync without shell, --input/--output flags). Output: 11 steps, 6 commits, 0 errors, 4 fixed; no author names/emails. Malformed-line and unknown-hash cases tested on a scratch copy. Verified by orchestrator",
       "status": "ok",
@@ -513,6 +534,7 @@
       "end": "2026-12-15T17:48:06Z",
       "commit": "eab7029",
       "sections": [],
+      "loggedRole": "builder",
       "durationSeconds": 66,
       "git": {
         "hash": "eab70293c68efc775c20e1d45872eefaef854d76",
@@ -526,7 +548,7 @@
     },
     {
       "id": "s13",
-      "role": "builder",
+      "role": "implementation-worker",
       "action": "Build /build-trace page: summary tiles, role-coloured timeline with error/fixed marks, step list with GitHub commit links, 'these are real' note; fix nav hash links off the homepage; add repo.remoteUrl to trace script",
       "result": "Static page at /build-trace with TraceSummary/TraceTimeline/TraceSteps sections; role palette validated (dataviz checks pass on #121821); commit links to github.com/VikumIndeewara/Portfolio. tsc/eslint/build pass, served HTML verified by orchestrator. Not yet checked visually in a browser",
       "status": "ok",
@@ -540,6 +562,7 @@
         "Nav",
         "Footer"
       ],
+      "loggedRole": "builder",
       "durationSeconds": 225,
       "git": {
         "hash": "85414a6daaa968ba2dd2a6924e5bbc83ae5748a1",
@@ -553,7 +576,7 @@
     },
     {
       "id": "s14",
-      "role": "builder",
+      "role": "implementation-worker",
       "action": "Build BuildTour: replay build-trace.json in ~45s with role-coloured SVG cursors, section fade-in, typed labels, bottom bar (progress, speed, /build-trace link, Skip), first-visit only, off under reduced motion, visualization note",
       "result": "BuildTour + lib/tour.ts helpers (node-asserted) + lib/traceShared.ts; data fetched at runtime, not in homepage bundle (verified: trace JSON chunk only loaded by /build-trace). tsc/eslint/build pass; SSR HTML unaffected. Animation not yet seen in a browser",
       "status": "ok",
@@ -567,6 +590,7 @@
         "Skills",
         "Contact"
       ],
+      "loggedRole": "builder",
       "durationSeconds": 1173,
       "git": {
         "hash": "56186ceb45eae94dc95ce62dcdb695377673bae9",
@@ -580,7 +604,7 @@
     },
     {
       "id": "s15",
-      "role": "reviewer",
+      "role": "quality-reviewer",
       "action": "Review BuildTour (56186ce) and /build-trace page (85414a6)",
       "result": "tsc/eslint/build pass. Found 2 bugs (tour replays undimmed after navigating away and back because Activity hides instead of unmounting; cursor measured mid smooth-scroll), 1 perf (TraceTimeline client chunk ships full trace JSON), a11y gaps (no skip announcement, Esc hint, Skip label) and 2 nits. Gating, StrictMode and listener cleanup confirmed correct",
       "status": "ok",
@@ -595,12 +619,13 @@
         "Contact",
         "TraceTimeline"
       ],
+      "loggedRole": "reviewer",
       "durationSeconds": 1026,
       "git": null
     },
     {
       "id": "s16",
-      "role": "builder",
+      "role": "implementation-worker",
       "action": "Fix BuildTour/build-trace review findings: Activity hide ends tour, cursor waits for scroll to settle, trace JSON out of client chunk, Esc hint/skip announcement/focus-within, timeline nits",
       "result": "All 6 fixed. tsc/eslint/build pass; no client chunk contains the trace JSON (verified by orchestrator). Strict Mode and Activity handling reasoned through, not yet tested in a browser",
       "status": "fixed",
@@ -615,6 +640,7 @@
         "Contact",
         "TraceTimeline"
       ],
+      "loggedRole": "builder",
       "durationSeconds": 1032,
       "git": {
         "hash": "49cdc112e86dbeec0bae2d9678bdefc0f2ebd4bd",

@@ -13,6 +13,21 @@ const DEFAULT_INPUT = "trace/trace.jsonl";
 const DEFAULT_OUTPUT = "public/trace/build-trace.json";
 const SEP = "\x1f";
 
+/**
+ * Display names for the roles in the raw log. Applied to the output only; each step keeps
+ * the originally logged name as `loggedRole`. Unknown roles pass through unchanged.
+ */
+const ROLE_RENAMES = {
+  builder: "implementation-worker",
+  reviewer: "quality-reviewer",
+  designer: "ui-design-director",
+};
+
+function displayRole(role) {
+  if (typeof role !== "string") return "unknown";
+  return Object.hasOwn(ROLE_RENAMES, role) ? ROLE_RENAMES[role] : role;
+}
+
 function parseArgs(argv) {
   const opts = { input: DEFAULT_INPUT, output: DEFAULT_OUTPUT };
   for (let i = 0; i < argv.length; i++) {
@@ -183,7 +198,13 @@ function main() {
   let lastEndMs = -Infinity;
 
   const steps = entries.map((entry) => {
-    const step = { ...entry, durationSeconds: durationSeconds(entry.start, entry.end) };
+    const role = displayRole(entry.role);
+    const step = {
+      ...entry,
+      role,
+      loggedRole: entry.role ?? null,
+      durationSeconds: durationSeconds(entry.start, entry.end),
+    };
 
     if (step.durationSeconds !== null) totals.durationSeconds += step.durationSeconds;
     const startMs = Date.parse(entry.start);
@@ -199,7 +220,7 @@ function main() {
 
     if (entry.status in totals.byStatus) totals.byStatus[entry.status]++;
     else totals.byStatus.other++;
-    increment(totals.byRole, entry.role ?? "unknown");
+    increment(totals.byRole, role);
     for (const section of Array.isArray(entry.sections) ? entry.sections : []) {
       increment(totals.bySection, section);
     }

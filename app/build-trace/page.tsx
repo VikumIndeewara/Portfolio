@@ -249,6 +249,9 @@ function StepCard({ step, repo }: { step: TraceStep; repo: TraceRepo | null }) {
         <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-0.5 font-mono text-xs text-text">
           <RoleDot role={step.role} />
           {step.role}
+          {step.loggedRole && step.loggedRole !== step.role && (
+            <span className="text-muted">(logged as {step.loggedRole})</span>
+          )}
         </span>
         <StatusBadge status={step.status} />
         <span className="font-mono text-xs text-muted sm:ml-auto">

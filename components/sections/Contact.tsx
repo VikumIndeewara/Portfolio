@@ -14,13 +14,16 @@ interface ExternalButtonProps {
   ariaLabel: string;
   icon: ReactNode;
   download?: boolean;
+  /** Marks the button as a build-tour cursor target (renders data-tour-target=""). */
+  tourTarget?: boolean;
 }
 
-function ExternalButton({ href, label, ariaLabel, icon, download }: ExternalButtonProps) {
+function ExternalButton({ href, label, ariaLabel, icon, download, tourTarget }: ExternalButtonProps) {
   return (
     <a
       href={href}
       aria-label={ariaLabel}
+      data-tour-target={tourTarget ? "" : undefined}
       className={BUTTON_CLASS}
       {...(download
         ? { download: true }
@@ -93,6 +96,7 @@ export default function Contact() {
                 ariaLabel={a11y.cvLink(contact.linkLabels.cv, name)}
                 icon={<DownloadIcon className="h-4 w-4" />}
                 download
+                tourTarget
               />
             </StaggerItem>
           )}
