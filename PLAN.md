@@ -104,7 +104,15 @@ Each step is logged to `trace/trace.jsonl`.
 ## Open items (need from you)
 
 - Full name as it should appear, and the email / LinkedIn / GitHub URLs
+Full Name:Vikum Indeewara
+Email:Vikum.i.bandara@gmail.com
+LinkedIn:www.linkedin.com/in/vikum-bandara-559267252
+Github:https://github.com/VikumIndeewara
 - Headshot and project thumbnails (or use generated placeholders for now)
+Use Placeholders
 - Links for each project (repo, demo, Perabeats gallery/channel), if public
+Use Placeholders
 - CV PDF (optional)
+I'll add later
 - Accent colour preference: cyan or lime
+cyan

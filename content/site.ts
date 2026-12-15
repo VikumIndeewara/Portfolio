@@ -135,16 +135,16 @@ export interface Site {
   a11y: A11yLabels;
 }
 
-const name = "Your Name"; // TODO: replace
+const name = "Vikum Indeewara";
 
 export const site: Site = {
   name,
   title: `${name} — Statistics & OR Portfolio`,
   description:
     "Portfolio of a Statistics & Operations Research student at the University of Peradeniya, building data, optimisation and ML tools.",
-  email: "you@example.com", // TODO: replace
-  linkedin: "https://www.linkedin.com/in/your-handle", // TODO: replace
-  github: "https://github.com/your-handle", // TODO: replace
+  email: "Vikum.i.bandara@gmail.com",
+  linkedin: "https://www.linkedin.com/in/vikum-bandara-559267252",
+  github: "https://github.com/VikumIndeewara",
   cvUrl: null, // TODO: replace with "/cv.pdf" once a CV is added to /public
 
   nav: [
@@ -155,9 +155,7 @@ export const site: Site = {
   ],
 
   hero: {
-    // TODO: replace
     role: "Statistics & Operations Research student · builds data and ML tools",
-    // TODO: replace
     tagline:
       "I like turning messy questions into models, and models into tools people can actually use.",
     primaryCta: { label: "View projects", href: "#projects" },
@@ -166,16 +164,15 @@ export const site: Site = {
 
   about: {
     heading: "About",
-    // TODO: replace
     paragraphs: [
       "I study Statistics and Operations Research at the University of Peradeniya, where I work with probability, statistical modelling and optimisation.",
       "Outside the syllabus I'm interested in optimisation problems with real constraints, applied machine learning (especially retrieval-augmented generation), and building small tools that make data easier to work with.",
       "I also spend time behind a camera with the university media club, which keeps me thinking about how to communicate ideas clearly.",
     ],
     facts: [
-      { label: "Degree", value: "BSc, Statistics & Operations Research" }, // TODO: replace
+      { label: "Degree", value: "BSc, Statistics & Operations Research" },
       { label: "Location", value: "Sri Lanka" }, // TODO: replace if needed
-      { label: "Currently exploring", value: "Retrieval-augmented generation" }, // TODO: replace
+      { label: "Currently exploring", value: "Retrieval-augmented generation" },
     ],
     headshot: null, // TODO: replace with { src: "/images/headshot.jpg", alt: "..." }
   },
@@ -186,10 +183,9 @@ export const site: Site = {
     {
       slug: "rag-lecture-notes",
       title: "RAG chatbot over lecture notes",
-      // TODO: replace
       summary:
         "Question-answering over course material using retrieval-augmented generation.",
-      tags: ["Python", "LLMs", "Embeddings", "Vector search"], // TODO: replace
+      tags: ["Python", "LLMs", "Embeddings", "Vector search"],
       links: [], // TODO: add repo / demo links if public
       thumbnail: null,
       motif: "network",
@@ -197,10 +193,9 @@ export const site: Site = {
     {
       slug: "goal-programming-manufacturer",
       title: "Goal programming model for a manufacturer",
-      // TODO: replace
       summary:
         "A multi-objective optimisation model for production planning.",
-      tags: ["Operations Research", "Goal programming", "LP solver"], // TODO: replace
+      tags: ["Operations Research", "Goal programming", "LP solver"],
       links: [], // TODO: add repo link if public
       thumbnail: null,
       motif: "chart",
@@ -208,10 +203,9 @@ export const site: Site = {
     {
       slug: "perabeats-media",
       title: "Perabeats media club",
-      // TODO: replace
       summary:
         "Video and photo production for the university media club.",
-      tags: ["Video editing", "Photography", "Creative direction"], // TODO: replace
+      tags: ["Video editing", "Photography", "Creative direction"],
       links: [], // TODO: add gallery / channel link if public
       thumbnail: null,
       motif: "camera",
@@ -237,7 +231,7 @@ export const site: Site = {
   contact: {
     heading: "Contact",
     title: "Let's talk",
-    invitation: "Open to internships and collaborations", // TODO: replace
+    invitation: "Open to internships and collaborations",
     linkLabels: { linkedin: "LinkedIn", github: "GitHub", cv: "Download CV" },
   },
 
