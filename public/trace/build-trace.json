@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-15T17:48:07.987Z",
+  "generatedAt": "2026-12-15T17:53:46.333Z",
   "source": "trace/trace.jsonl",
   "totals": {
-    "steps": 12,
-    "commits": 7,
+    "steps": 13,
+    "commits": 8,
     "stepsWithoutCommit": 3,
     "errors": 0,
     "fixed": 4,
     "byStatus": {
-      "ok": 8,
+      "ok": 9,
       "error": 0,
       "fixed": 4,
       "other": 0
     },
     "byRole": {
       "orchestrator": 5,
-      "builder": 5,
+      "builder": 6,
       "designer": 1,
       "reviewer": 1
     },
@@ -25,17 +25,21 @@
       "Projects": 7,
       "Skills": 5,
       "Contact": 7,
-      "Nav": 5,
-      "Footer": 2
+      "Nav": 6,
+      "Footer": 3,
+      "TraceSummary": 1,
+      "TraceTimeline": 1,
+      "TraceSteps": 1
     },
-    "durationSeconds": 1040,
+    "durationSeconds": 1265,
     "firstStart": "2026-12-15T17:07:24Z",
-    "lastEnd": "2026-12-15T17:48:06Z",
+    "lastEnd": "2026-12-15T17:53:45Z",
     "invalidLines": 0
   },
   "repo": {
     "branch": "feat/homepage",
-    "head": "eab7029",
+    "head": "85414a6",
+    "remoteUrl": "https://github.com/VikumIndeewara/Portfolio",
     "commits": [
       {
         "hash": "fecd862dddbcbb2f6986e42fcfea7db8d952af48",
@@ -181,6 +185,28 @@
         "deletions": 1,
         "steps": [
           "s12"
+        ]
+      },
+      {
+        "hash": "2cad78e3d1df94637935f61fbaf92be36ce2ac55",
+        "shortHash": "2cad78e",
+        "date": "2026-12-15T23:18:08+05:30",
+        "subject": "chore: update trace log and regenerate build-trace.json",
+        "filesChanged": 2,
+        "insertions": 470,
+        "deletions": 0,
+        "steps": []
+      },
+      {
+        "hash": "85414a6daaa968ba2dd2a6924e5bbc83ae5748a1",
+        "shortHash": "85414a6",
+        "date": "2026-12-15T23:23:45+05:30",
+        "subject": "feat: add /build-trace page with summary, timeline and step list",
+        "filesChanged": 7,
+        "insertions": 777,
+        "deletions": 19,
+        "steps": [
+          "s13"
         ]
       }
     ]
@@ -462,6 +488,33 @@
         "filesChanged": 2,
         "insertions": 219,
         "deletions": 1
+      }
+    },
+    {
+      "id": "s13",
+      "role": "builder",
+      "action": "Build /build-trace page: summary tiles, role-coloured timeline with error/fixed marks, step list with GitHub commit links, 'these are real' note; fix nav hash links off the homepage; add repo.remoteUrl to trace script",
+      "result": "Static page at /build-trace with TraceSummary/TraceTimeline/TraceSteps sections; role palette validated (dataviz checks pass on #121821); commit links to github.com/VikumIndeewara/Portfolio. tsc/eslint/build pass, served HTML verified by orchestrator. Not yet checked visually in a browser",
+      "status": "ok",
+      "start": "2026-12-15T17:50:00Z",
+      "end": "2026-12-15T17:53:45Z",
+      "commit": "85414a6",
+      "sections": [
+        "TraceSummary",
+        "TraceTimeline",
+        "TraceSteps",
+        "Nav",
+        "Footer"
+      ],
+      "durationSeconds": 225,
+      "git": {
+        "hash": "85414a6daaa968ba2dd2a6924e5bbc83ae5748a1",
+        "shortHash": "85414a6",
+        "date": "2026-12-15T23:23:45+05:30",
+        "subject": "feat: add /build-trace page with summary, timeline and step list",
+        "filesChanged": 7,
+        "insertions": 777,
+        "deletions": 19
       }
     }
   ],
