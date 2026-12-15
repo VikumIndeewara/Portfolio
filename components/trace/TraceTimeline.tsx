@@ -148,7 +148,7 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
       </ul>
       <ul className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-text">
         <li className="flex items-center gap-2">
-          <CommitTick className="text-text" />
+          <CommitTick className="text-muted" />
           tick above: step made a commit
         </li>
         <li className="flex items-center gap-2">
@@ -196,7 +196,7 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
                     }}
                   >
                     {/* Above: commit tick. */}
-                    <span className="flex h-2.5 items-end justify-center text-text">
+                    <span className="flex h-2.5 items-end justify-center text-muted">
                       {bar.hasCommit && <CommitTick />}
                     </span>
                     {/* The step itself: a thin role-coloured bar. */}

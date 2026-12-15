@@ -36,9 +36,19 @@ function Eyebrow({ index, label }: { index: number; label: string }) {
   );
 }
 
-function StatTile({ value, label, children }: { value: number | string; label: string; children?: ReactNode }) {
+function StatTile({
+  value,
+  label,
+  className = "",
+  children,
+}: {
+  value: number | string;
+  label: string;
+  className?: string;
+  children?: ReactNode;
+}) {
   return (
-    <div className={`${CARD} p-5`}>
+    <div className={`${CARD} p-5 ${className}`}>
       <dt className="font-mono text-xs uppercase tracking-[0.18em] text-muted">{label}</dt>
       <dd className="mt-2 text-4xl font-bold tabular-nums tracking-tight text-text">{value}</dd>
       {children}
@@ -71,7 +81,7 @@ function TraceSummary() {
       <div className={CONTAINER}>
         <Link
           href="/"
-          className="mb-8 inline-flex items-center font-mono text-sm text-accent underline-offset-4 hover:underline"
+          className="mb-8 flex w-fit items-center font-mono text-sm text-accent underline-offset-4 hover:underline"
         >
           ← Back to home
         </Link>
@@ -94,10 +104,10 @@ function TraceSummary() {
             once the branch is pushed to GitHub.
           </p>
         </aside>
-        <dl className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <dl className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-6">
           <StatTile value={totals.steps} label="Steps" />
           <StatTile value={totals.commits} label="Commits" />
-          <StatTile value={roles.length} label="Roles">
+          <StatTile value={roles.length} label="Roles" className="col-span-2">
             <ul className="mt-3 space-y-1 font-mono text-xs text-text">
               {roles.map(([role, count]) => (
                 <li key={role} className="flex items-center gap-2">
