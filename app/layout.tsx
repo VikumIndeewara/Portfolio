@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { site } from "@/content/site";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import InlineScript from "@/components/InlineScript";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -27,14 +28,26 @@ export const metadata: Metadata = {
 const NOSCRIPT_CSS =
   '[style*="opacity:0.001"],[style*="opacity:0;"],[style*="opacity: 0;"]{opacity:1!important;transform:none!important;filter:none!important}';
 
+/**
+ * Build-tour anti-flash (components/BuildTour.tsx, lib/build-tour.js): hide toured
+ * content before first paint, but only when the tour will actually play — on "/",
+ * without reduced motion, on a first visit. A 6s safety timeout always un-hides.
+ */
+const BT_PENDING_CSS = "html.bt-pending [data-section] *{opacity:0}";
+const BT_PENDING_SCRIPT =
+  '(function(){try{var d=document.documentElement;if(location.pathname!=="/")return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(localStorage.getItem("buildTourSeen"))return;d.classList.add("bt-pending");setTimeout(function(){d.classList.remove("bt-pending")},6000)}catch(e){}})()';
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
+        <style>{BT_PENDING_CSS}</style>
+        <InlineScript html={BT_PENDING_SCRIPT} />
         <noscript>
           <style>{NOSCRIPT_CSS}</style>
         </noscript>

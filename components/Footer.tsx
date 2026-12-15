@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { site } from "@/content/site";
 import { ArrowUpIcon } from "@/components/ui/Icons";
+import ReplayBuildButton from "@/components/ReplayBuildButton";
 
 /** Year is cached (Cache Components forbids a bare `new Date()` in prerender). */
 async function CopyrightYear() {
@@ -26,7 +27,11 @@ export default function Footer() {
           </span>
           {site.footer.builtWith}
         </p>
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-x-6">
+          <ReplayBuildButton
+            label={site.footer.replayBuild}
+            className="inline-flex min-h-11 cursor-pointer items-center uppercase tracking-[0.18em] transition-colors hover:text-accent"
+          />
           <Link
             href="/build-trace"
             className="inline-flex min-h-11 items-center uppercase tracking-[0.18em] transition-colors hover:text-accent"

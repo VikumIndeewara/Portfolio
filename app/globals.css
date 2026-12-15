@@ -88,21 +88,3 @@ section[id] {
     0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent),
     0 18px 48px -16px var(--accent-glow);
 }
-
-/* Homepage build tour (components/tour/BuildTour.tsx): dim sections until the
-   tour reaches them. The Nav is never dimmed. */
-.tour-active [data-section]:not([data-section="Nav"]):not([data-tour-shown]) {
-  opacity: 0.12;
-  transition: opacity 0.6s ease;
-}
-
-.tour-active [data-tour-shown] {
-  opacity: 1;
-  transition: opacity 0.6s ease;
-}
-
-/* Focused content counts as shown (keyboard users tabbing during the tour).
-   Same specificity as the dimming rule above, so it wins by source order. */
-.tour-active [data-section]:not([data-tour-shown]):focus-within {
-  opacity: 1;
-}

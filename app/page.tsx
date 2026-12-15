@@ -3,7 +3,7 @@ import About from "@/components/sections/About";
 import Projects from "@/components/sections/Projects";
 import Skills from "@/components/sections/Skills";
 import Contact from "@/components/sections/Contact";
-import BuildTour from "@/components/tour/BuildTour";
+import BuildTour from "@/components/BuildTour";
 
 export default function Home() {
   return (

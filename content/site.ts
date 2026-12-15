@@ -96,6 +96,8 @@ export interface Footer {
   backToTop: string;
   /** Link to the /build-trace page. */
   buildTrace: string;
+  /** Button that replays the homepage build tour. */
+  replayBuild: string;
 }
 
 /** Screen-reader-only and decorative labels used by components. */
@@ -241,6 +243,7 @@ export const site: Site = {
     builtWith: "Built with Next.js",
     backToTop: "Back to top",
     buildTrace: "Build trace",
+    replayBuild: "Replay the build",
   },
 
   a11y: {
