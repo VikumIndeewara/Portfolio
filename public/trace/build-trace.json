@@ -1,21 +1,23 @@
 {
-  "generatedAt": "2026-12-15T19:15:56.321Z",
+  "generatedAt": "2026-12-15T19:25:00.007Z",
   "source": "trace/trace.jsonl",
   "totals": {
-    "steps": 26,
-    "commits": 16,
-    "stepsWithoutCommit": 8,
-    "errors": 1,
-    "fixed": 7,
+    "steps": 29,
+    "commits": 18,
+    "stepsWithoutCommit": 9,
+    "errors": 2,
+    "openErrors": 0,
+    "resolvedErrors": 2,
+    "fixed": 8,
     "byStatus": {
-      "ok": 18,
-      "error": 1,
-      "fixed": 7,
+      "ok": 19,
+      "error": 2,
+      "fixed": 8,
       "other": 0
     },
     "byRole": {
-      "orchestrator": 8,
-      "implementation-worker": 13,
+      "orchestrator": 9,
+      "implementation-worker": 15,
       "ui-design-director": 2,
       "quality-reviewer": 3
     },
@@ -27,18 +29,18 @@
       "Contact": 18,
       "Nav": 7,
       "Footer": 4,
-      "TraceSummary": 3,
-      "TraceTimeline": 7,
-      "TraceSteps": 3
+      "TraceSummary": 5,
+      "TraceTimeline": 9,
+      "TraceSteps": 5
     },
-    "durationSeconds": -174597,
+    "durationSeconds": 7185,
     "firstStart": "2026-12-15T17:07:24Z",
-    "lastEnd": "2026-12-16T00:20:00Z",
+    "lastEnd": "2026-12-15T19:24:58Z",
     "invalidLines": 0
   },
   "repo": {
     "branch": "feat/homepage",
-    "head": "702e715",
+    "head": "d7a7968",
     "remoteUrl": "https://github.com/VikumIndeewara/Portfolio",
     "commits": [
       {
@@ -324,9 +326,62 @@
         "steps": [
           "s25"
         ]
+      },
+      {
+        "hash": "4091eac7f2676bdc554aeceb3057ab25219d63d6",
+        "shortHash": "4091eac",
+        "date": "2026-12-16T00:46:03+05:30",
+        "subject": "chore: update trace log and regenerate build-trace.json",
+        "filesChanged": 2,
+        "insertions": 353,
+        "deletions": 26,
+        "steps": []
+      },
+      {
+        "hash": "3e8dfbdd410519b320bdb3c7da415f1f5c46e9d4",
+        "shortHash": "3e8dfbd",
+        "date": "2026-12-16T00:52:50+05:30",
+        "subject": "feat: trace links logged errors to the later fix (resolvedBy/resolves, openErrors)",
+        "filesChanged": 4,
+        "insertions": 82,
+        "deletions": 6,
+        "steps": [
+          "s27"
+        ]
+      },
+      {
+        "hash": "d7a79688bd986b49b7f85942d51bb50b657d3a5e",
+        "shortHash": "d7a7968",
+        "date": "2026-12-16T00:54:58+05:30",
+        "subject": "feat: trace script applies append-only correction records (c01 fixes s17-s26 times)",
+        "filesChanged": 4,
+        "insertions": 101,
+        "deletions": 4,
+        "steps": [
+          "s29"
+        ]
       }
     ]
   },
+  "corrections": [
+    {
+      "id": "c01",
+      "field": "time",
+      "reason": "s17-s26 start times were hand-typed in local time (UTC+05:30) but labelled Z, and were rough guesses. s17 start and end are shifted back 5h30m. For s18-s26 the logged end (from date -u) is kept and the start is estimated as the previous step's logged end.",
+      "applies": [
+        "s17",
+        "s18",
+        "s19",
+        "s20",
+        "s21",
+        "s22",
+        "s23",
+        "s24",
+        "s25",
+        "s26"
+      ]
+    }
+  ],
   "steps": [
     {
       "id": "s01",
@@ -730,10 +785,15 @@
       "action": "Plan wiring of user-supplied lib/build-tour.js engine; clarify missing engine file, role names and anti-flash behaviour",
       "result": "Engine file was missing at first; user added it. User chose: rename roles in trace output, guard anti-flash snippet. Read engine and found real bugs to fix (innerHTML injection, no focus outline, style tag leak, double onEnd). Set up playwright-core with system Chrome in scratchpad for browser tests",
       "status": "ok",
-      "start": "2026-12-16T00:10:00Z",
-      "end": "2026-12-16T00:20:00Z",
+      "start": "2026-12-15T18:40:00Z",
+      "end": "2026-12-15T18:50:00Z",
       "commit": null,
       "sections": [],
+      "corrected": {
+        "by": "c01",
+        "start": "2026-12-16T00:10:00Z",
+        "end": "2026-12-16T00:20:00Z"
+      },
       "loggedRole": "orchestrator",
       "durationSeconds": 600,
       "git": null
@@ -744,7 +804,7 @@
       "action": "Part 0+1: rename roles in trace output (loggedRole kept), new role colours, data-tour-target on project cards, profile photo, CV button and stat items",
       "result": "Trace: 16 steps, roles orchestrator/implementation-worker/ui-design-director/quality-reviewer. All trace section names match homepage data-sections except TraceSummary/TraceTimeline/TraceSteps (on /build-trace). tsc/eslint/build pass",
       "status": "ok",
-      "start": "2026-12-16T00:20:00Z",
+      "start": "2026-12-15T18:50:00Z",
       "end": "2026-12-15T18:51:53Z",
       "commit": "4443681",
       "sections": [
@@ -754,8 +814,12 @@
         "TraceTimeline",
         "TraceSteps"
       ],
+      "corrected": {
+        "by": "c01",
+        "start": "2026-12-16T00:20:00Z"
+      },
       "loggedRole": "builder",
-      "durationSeconds": -19687,
+      "durationSeconds": 113,
       "git": {
         "hash": "4443681b45a80d0d9517ae5779d223a975f5393b",
         "shortHash": "4443681",
@@ -772,7 +836,7 @@
       "action": "Part 3: update /build-trace page - summary with errors fixed count, thin role bars with commit ticks and error/fixed marks, role legend with counts, exact 'real vs visualization' note, back link",
       "result": "Page meets spec; 16 steps, 10 commit links to github.com/VikumIndeewara/Portfolio; trace JSON still out of client bundles. tsc/build pass. Error mark code path shared with fixed rings but no error step exists to show it",
       "status": "ok",
-      "start": "2026-12-16T00:23:00Z",
+      "start": "2026-12-15T18:51:53Z",
       "end": "2026-12-15T18:53:56Z",
       "commit": "856f671",
       "sections": [
@@ -780,8 +844,12 @@
         "TraceTimeline",
         "TraceSteps"
       ],
+      "corrected": {
+        "by": "c01",
+        "start": "2026-12-16T00:23:00Z"
+      },
       "loggedRole": "builder",
-      "durationSeconds": -19744,
+      "durationSeconds": 123,
       "git": {
         "hash": "856f67157a4e7a6734769fb85b0f0a5cc921850f",
         "shortHash": "856f671",
@@ -798,7 +866,7 @@
       "action": "Part 2: wire lib/build-tour.js into components/BuildTour.tsx, fix engine bugs (innerHTML injection, style leak, double onEnd, focus outline, box measured mid-scroll), guarded anti-flash in layout, Replay the build footer link, remove old tour",
       "result": "Engine animation logic unchanged; d.ts added; anti-flash only on / first visit without reduced motion; old components/tour and lib/tour.ts deleted. tsc/eslint (0 problems)/build pass, verified by orchestrator. Not yet browser-tested",
       "status": "ok",
-      "start": "2026-12-16T00:23:00Z",
+      "start": "2026-12-15T18:53:56Z",
       "end": "2026-12-15T18:55:45Z",
       "commit": "809f0b5",
       "sections": [
@@ -809,8 +877,12 @@
         "Contact",
         "Footer"
       ],
+      "corrected": {
+        "by": "c01",
+        "start": "2026-12-16T00:23:00Z"
+      },
       "loggedRole": "builder",
-      "durationSeconds": -19635,
+      "durationSeconds": 109,
       "git": {
         "hash": "809f0b56edd53733a91c50b4706dea27fa06a3af",
         "shortHash": "809f0b5",
@@ -827,7 +899,7 @@
       "action": "Browser-test tour with Playwright (system Chrome) on dev server at 1280px and 390px: screenshots at 1/4/10/20s, end state, second visit, Skip, reduced motion, direct /build-trace",
       "result": "Concurrent cursors (6 at 4s, 10 at 10s), boxes fit components, tour ends ~41s, no console errors, reduced motion and /build-trace direct OK. Bugs: engine inline-opacity hiding conflicts with framer-motion (hero visible before its chapter; hero label/tagline and skill chips stuck invisible after end/Skip); cursors/pills overflow right edge causing horizontal scroll",
       "status": "error",
-      "start": "2026-12-16T00:34:00Z",
+      "start": "2026-12-15T18:55:45Z",
       "end": "2026-12-15T19:00:52Z",
       "commit": null,
       "sections": [
@@ -837,9 +909,14 @@
         "Skills",
         "Contact"
       ],
+      "corrected": {
+        "by": "c01",
+        "start": "2026-12-16T00:34:00Z"
+      },
       "loggedRole": "orchestrator",
-      "durationSeconds": -19988,
-      "git": null
+      "durationSeconds": 307,
+      "git": null,
+      "resolvedBy": "s22"
     },
     {
       "id": "s22",
@@ -847,7 +924,7 @@
       "action": "Fix tour bugs from browser test: engine hide/reveal conflicting with framer-motion inline opacity; cursors/pills causing horizontal scroll",
       "result": "Hide via data-bt-hidden + !important stylesheet rule, reveal via keyframe using translate (framer transform untouched); layer clipped to viewport width; pills flip left at right edge. Re-test on dev (orchestrator): page blank at start, 6-10 concurrent cursors, no horizontal scroll, nothing hidden after end/Skip/second visit at 1280 and 390, no console errors",
       "status": "fixed",
-      "start": "2026-12-16T00:37:00Z",
+      "start": "2026-12-15T19:00:52Z",
       "end": "2026-12-15T19:05:49Z",
       "commit": "abd87bb",
       "sections": [
@@ -857,8 +934,12 @@
         "Skills",
         "Contact"
       ],
+      "corrected": {
+        "by": "c01",
+        "start": "2026-12-16T00:37:00Z"
+      },
       "loggedRole": "builder",
-      "durationSeconds": -19871,
+      "durationSeconds": 297,
       "git": {
         "hash": "abd87bb66cec5a7318bc19317f17662722bb902d",
         "shortHash": "abd87bb",
@@ -867,7 +948,10 @@
         "filesChanged": 1,
         "insertions": 43,
         "deletions": 19
-      }
+      },
+      "resolves": [
+        "s21"
+      ]
     },
     {
       "id": "s23",
@@ -875,7 +959,7 @@
       "action": "Review tour wiring commits (engine fixes, BuildTour.tsx, anti-flash InlineScript, ReplayBuildButton, trace rename, /build-trace)",
       "result": "tsc/eslint pass; no injection/leak/teardown bugs; anti-flash guard matches engine gating. Found 3 bugs: tour replays with a content flash after client-side navigation to / (inline script didn't arm), no resize handling mid-tour, seen flag set before checking for 0 chapters. Plus a11y (speed button name, bar region, focus after skip, bar late in tab order) and nits",
       "status": "ok",
-      "start": "2026-12-16T00:45:00Z",
+      "start": "2026-12-15T19:05:49Z",
       "end": "2026-12-15T19:08:15Z",
       "commit": null,
       "sections": [
@@ -886,8 +970,12 @@
         "Contact",
         "TraceTimeline"
       ],
+      "corrected": {
+        "by": "c01",
+        "start": "2026-12-16T00:45:00Z"
+      },
       "loggedRole": "reviewer",
-      "durationSeconds": -20205,
+      "durationSeconds": 146,
       "git": null
     },
     {
@@ -896,7 +984,7 @@
       "action": "Visual pass: tour pills (clamp inside viewport, shorter, bold role), tour bar restyled to site (44px targets, focus ring, visible chapter dots), /build-trace layout (roles tile, back link spacing, grey commit ticks)",
       "result": "0/10 pills outside viewport at 390 and 1280; bar 46px at 1280, 3 rows (14% of viewport) at 390; screenshots checked by orchestrator. tsc/eslint/build pass",
       "status": "ok",
-      "start": "2026-12-16T00:45:00Z",
+      "start": "2026-12-15T19:08:15Z",
       "end": "2026-12-15T19:10:57Z",
       "commit": "f3f376b",
       "sections": [
@@ -908,8 +996,12 @@
         "TraceSummary",
         "TraceTimeline"
       ],
+      "corrected": {
+        "by": "c01",
+        "start": "2026-12-16T00:45:00Z"
+      },
       "loggedRole": "designer",
-      "durationSeconds": -20043,
+      "durationSeconds": 162,
       "git": {
         "hash": "f3f376b2225b110f46c9126559d6f590f3fa0d48",
         "shortHash": "f3f376b",
@@ -926,7 +1018,7 @@
       "action": "Fix review findings: tour only plays when armed by anti-flash script (no replay/flash after client-side nav), resize handling, seen flag after chapter check, a11y (bar first in tab order, focus to main after skip, speed button label, Esc hint, Escape not stolen from Nav menu), perf/nits",
       "result": "All 7 fixed; browser checks on next start: client-nav from /build-trace shows no tour, Skip reachable on 2nd Tab, resize 1280->390 no horizontal scroll, Escape skips and focus goes to main. tsc/eslint/build pass, re-verified by orchestrator",
       "status": "fixed",
-      "start": "2026-12-16T00:50:00Z",
+      "start": "2026-12-15T19:10:57Z",
       "end": "2026-12-15T19:13:46Z",
       "commit": "702e715",
       "sections": [
@@ -937,8 +1029,12 @@
         "Skills",
         "Contact"
       ],
+      "corrected": {
+        "by": "c01",
+        "start": "2026-12-16T00:50:00Z"
+      },
       "loggedRole": "builder",
-      "durationSeconds": -20174,
+      "durationSeconds": 169,
       "git": {
         "hash": "702e7150f93b1ce2caa997f548a76ba7dae73202",
         "shortHash": "702e715",
@@ -955,7 +1051,7 @@
       "action": "Final browser test (Playwright, system Chrome) on production build at 1280 and 390: screenshots 1/4/10/20s, end, second visit, Skip, reduced motion, direct /build-trace, pre-tour flash",
       "result": "All checks pass: blank start, no pre-tour flash, 6-10 concurrent cursors with boxes, 7 chapters, ends ~41s, no horizontal scroll, nothing hidden after end/Skip/second visit, reduced motion inert, no console errors. Dev server on :3000 serves stale CSS (needs restart), so final run used next start",
       "status": "ok",
-      "start": "2026-12-16T00:55:00Z",
+      "start": "2026-12-15T19:13:46Z",
       "end": "2026-12-15T19:15:54Z",
       "commit": null,
       "sections": [
@@ -965,9 +1061,83 @@
         "Skills",
         "Contact"
       ],
+      "corrected": {
+        "by": "c01",
+        "start": "2026-12-16T00:55:00Z"
+      },
       "loggedRole": "orchestrator",
-      "durationSeconds": -20346,
+      "durationSeconds": 128,
       "git": null
+    },
+    {
+      "id": "s27",
+      "role": "implementation-worker",
+      "action": "Make trace script treat a logged error as fixed when a later 'fixed' step with overlapping sections resolves it; show on /build-trace",
+      "result": "s21 keeps status error with resolvedBy s22; s22 resolves [s21]; totals openErrors 0, resolvedErrors 1, fixed stays 7 (no double count). Page: Errors open 0 with caption, cross-links between steps. tsc/eslint/build pass. Builder also found s17-s26 start timestamps wrong (local +05:30 written as Z by orchestrator)",
+      "status": "ok",
+      "start": "2026-12-15T19:15:54Z",
+      "end": "2026-12-15T19:22:50Z",
+      "commit": "3e8dfbd",
+      "sections": [
+        "TraceSummary",
+        "TraceTimeline",
+        "TraceSteps"
+      ],
+      "loggedRole": "builder",
+      "durationSeconds": 416,
+      "git": {
+        "hash": "3e8dfbdd410519b320bdb3c7da415f1f5c46e9d4",
+        "shortHash": "3e8dfbd",
+        "date": "2026-12-16T00:52:50+05:30",
+        "subject": "feat: trace links logged errors to the later fix (resolvedBy/resolves, openErrors)",
+        "filesChanged": 4,
+        "insertions": 82,
+        "deletions": 6
+      }
+    },
+    {
+      "id": "s28",
+      "role": "orchestrator",
+      "action": "Investigate bad timestamps in s17-s26",
+      "result": "Orchestrator error: after the local date rolled over it hand-typed start times in local time (UTC+05:30) labelled Z; s17 start and end both affected, s18-s26 starts affected (ends came from date -u and are correct). Old lines are append-only, so a correction record c01 follows; from now on start times are captured with date -u",
+      "status": "error",
+      "start": "2026-12-15T19:22:50Z",
+      "end": "2026-12-15T19:22:50Z",
+      "commit": null,
+      "sections": [],
+      "loggedRole": "orchestrator",
+      "durationSeconds": 0,
+      "git": null,
+      "resolvedBy": "s29"
+    },
+    {
+      "id": "s29",
+      "role": "implementation-worker",
+      "action": "Support append-only correction records in trace script and apply c01 to s17-s26 timestamps; show corrected times on /build-trace",
+      "result": "Correction lines excluded from steps and applied in log order; originals kept under corrected{}; no negative durations remain (total 1h 57m, 17:07-19:22 UTC). Page marks corrected steps 'time corrected (c01)'. tsc/eslint/build pass, verified by orchestrator",
+      "status": "fixed",
+      "start": "2026-12-15T19:22:59Z",
+      "end": "2026-12-15T19:24:58Z",
+      "commit": "d7a7968",
+      "sections": [
+        "TraceSummary",
+        "TraceTimeline",
+        "TraceSteps"
+      ],
+      "loggedRole": "builder",
+      "durationSeconds": 119,
+      "git": {
+        "hash": "d7a79688bd986b49b7f85942d51bb50b657d3a5e",
+        "shortHash": "d7a7968",
+        "date": "2026-12-16T00:54:58+05:30",
+        "subject": "feat: trace script applies append-only correction records (c01 fixes s17-s26 times)",
+        "filesChanged": 4,
+        "insertions": 101,
+        "deletions": 4
+      },
+      "resolves": [
+        "s28"
+      ]
     }
   ],
   "invalid": []
