@@ -7,7 +7,7 @@ import {
   formatTimeUtc,
   orderedRoles,
   roleColor,
-} from "@/lib/buildTrace";
+} from "@/lib/traceShared";
 
 export interface TimelineStep {
   id: string;
@@ -77,9 +77,10 @@ function layoutBars(steps: TimelineStep[], t0: number, t1: number): { bars: Bar[
 
 function ticks(t0: number, t1: number): { pct: number; label: string }[] {
   const step = TICK_MINUTES * 60_000;
+  const span = Math.max(t1 - t0, 1);
   const out: { pct: number; label: string }[] = [];
   for (let t = Math.ceil(t0 / step) * step; t <= t1; t += step) {
-    out.push({ pct: ((t - t0) / (t1 - t0)) * 100, label: formatTimeUtc(new Date(t).toISOString()) });
+    out.push({ pct: ((t - t0) / span) * 100, label: formatTimeUtc(new Date(t).toISOString()) });
   }
   return out;
 }
@@ -117,7 +118,7 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
   const lanesHeight = lanes * LANE_HEIGHT_PX;
 
   const clearOn = (id: string) => setActiveId((cur) => (cur === id ? null : cur));
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === "Escape") setActiveId(null);
   };
 
@@ -152,7 +153,7 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
               {/* Faint vertical grid at each tick. */}
               {tickMarks.map((t) => (
                 <span
-                  key={t.label}
+                  key={t.pct}
                   aria-hidden="true"
                   className="absolute inset-y-0 w-px bg-grid"
                   style={{ left: `${t.pct}%` }}
@@ -162,17 +163,16 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
               {bars.map((bar) => {
                 const label = `${bar.id}, ${bar.role}, ${formatDuration(bar.durationSeconds)}, status ${bar.status}: ${bar.action}`;
                 return (
-                  <div
+                  <button
                     key={bar.id}
-                    tabIndex={0}
-                    role="img"
+                    type="button"
                     aria-label={label}
                     onMouseEnter={() => setActiveId(bar.id)}
                     onMouseLeave={() => clearOn(bar.id)}
                     onFocus={() => setActiveId(bar.id)}
                     onBlur={() => clearOn(bar.id)}
                     onKeyDown={onKeyDown}
-                    className="group absolute flex flex-col items-stretch rounded outline-offset-2"
+                    className="group absolute flex cursor-default flex-col items-stretch rounded p-0 outline-offset-2"
                     style={{
                       left: `${bar.leftPct}%`,
                       top: bar.lane * LANE_HEIGHT_PX,
@@ -193,7 +193,7 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
                         </span>
                       )}
                     </span>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -201,7 +201,7 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
             {/* Time axis (UTC). */}
             <div aria-hidden="true" className="relative mt-2 h-5 font-mono text-[11px] text-muted">
               {tickMarks.map((t) => (
-                <span key={t.label} className="absolute -translate-x-1/2" style={{ left: `${t.pct}%` }}>
+                <span key={t.pct} className="absolute -translate-x-1/2" style={{ left: `${t.pct}%` }}>
                   {t.label}
                 </span>
               ))}
@@ -209,7 +209,7 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
 
             {active && (
               <div
-                role="tooltip"
+                aria-hidden="true"
                 className="pointer-events-none absolute z-10 w-64 rounded-lg border border-border bg-bg px-3 py-2 text-xs text-text shadow-lg"
                 style={{
                   top: (active.lane + 1) * LANE_HEIGHT_PX + 4,

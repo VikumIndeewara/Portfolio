@@ -1,5 +1,5 @@
 /**
- * Build-trace types and role/status colours, free of the JSON import so
+ * Build-trace types, role/status colours and formatting helpers, free of the JSON import so
  * client code (e.g. the homepage build tour, which fetches the trace at
  * runtime) can use them without bundling the trace data.
  */
@@ -86,4 +86,42 @@ export const STATUS_COLORS = {
 
 export function roleColor(role: string): string {
   return ROLE_COLORS[role] ?? UNKNOWN_ROLE_COLOR;
+}
+
+/** Roles in palette order, followed by any unknown roles alphabetically. */
+export function orderedRoles(byRole: Record<string, number>): [string, number][] {
+  const known = ROLE_ORDER.filter((r) => r in byRole).map(
+    (r): [string, number] => [r, byRole[r]],
+  );
+  const rest = Object.entries(byRole)
+    .filter(([r]) => !(ROLE_ORDER as readonly string[]).includes(r))
+    .sort(([a], [b]) => a.localeCompare(b));
+  return [...known, ...rest];
+}
+
+/** "2m 16s", "45s", "1h 3m". */
+export function formatDuration(seconds: number | null): string {
+  if (seconds === null || !Number.isFinite(seconds)) return "—";
+  const s = Math.round(seconds);
+  if (s < 60) return `${s}s`;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  if (h > 0) return `${h}h ${m}m`;
+  return rem ? `${m}m ${rem}s` : `${m}m`;
+}
+
+/** "17:07" in UTC, deterministic regardless of server timezone. */
+export function formatTimeUtc(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "—" : d.toISOString().slice(11, 16);
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "15 Dec 2026" in UTC. */
+export function formatDateUtc(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }

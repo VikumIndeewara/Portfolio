@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -25,6 +25,13 @@ const SHOWN_ATTR = "data-tour-shown";
 const STATUS_RED = "#dc3c3d";
 const COMPLETE_HOLD_MS = 1500;
 const LABEL_BOX = { width: 320, height: 64 };
+/** Default cursor/label glide (seconds at 1x). */
+const MOVE_S = 0.7;
+const MIN_MOVE_S = 0.15;
+/** Real-time scroll settling: minimum wait, stable frames required, hard cap. */
+const SETTLE_MIN_MS = 120;
+const SETTLE_STABLE_FRAMES = 2;
+const SETTLE_CAP_MS = 1000;
 
 type TourStep = Pick<TraceStep, "id" | "role" | "action" | "status" | "sections">;
 type Phase = "idle" | "running" | "complete" | "done";
@@ -98,6 +105,7 @@ export default function BuildTour() {
   const [cursors, setCursors] = useState<Record<string, Point>>({});
   const [labelPos, setLabelPos] = useState<Point | null>(null);
   const [announce, setAnnounce] = useState("");
+  const [moveS, setMoveS] = useState(MOVE_S);
 
   const speedRef = useRef<TourSpeed>(1);
   const barRef = useRef<HTMLDivElement>(null);
@@ -120,7 +128,6 @@ export default function BuildTour() {
         const start = offscreenStart();
         const initial: Record<string, Point> = {};
         for (const s of parsed) initial[s.role] = start;
-        document.documentElement.classList.add(ACTIVE_CLASS);
         setCursors(initial);
         setSteps(parsed);
         setPhase("running");
@@ -131,9 +138,6 @@ export default function BuildTour() {
     return () => controller.abort();
   }, []);
 
-  // Always leave the page as we found it.
-  useEffect(() => () => restorePage(), []);
-
   const roles = useMemo(() => {
     const seen: string[] = [];
     for (const s of steps) if (!seen.includes(s.role)) seen.push(s.role);
@@ -142,14 +146,49 @@ export default function BuildTour() {
 
   const active = phase === "running" || phase === "complete";
 
-  const stop = useCallback(() => {
-    restorePage();
+  /** Mirrors `active` for the hide cleanup below, which must not depend on it. */
+  const activeRef = useRef(false);
+  /** Set once the tour has ended; the scheduler never restarts after this. */
+  const endedRef = useRef(false);
+
+  // The dim class always matches state: added while the tour shows, removed
+  // (with every shown mark) when it ends, unmounts or its route is hidden.
+  useLayoutEffect(() => {
+    activeRef.current = active && !endedRef.current;
+    if (!activeRef.current) return;
+    document.documentElement.classList.add(ACTIVE_CLASS);
+    return restorePage;
+  }, [active]);
+
+  // Next.js hides this route with <Activity> on navigation instead of
+  // unmounting it. Leaving mid-tour ends the tour for good (it is already
+  // marked seen), so returning shows the normal page with no replay. On the
+  // Strict Mode dev re-mount the tour has not started (phase is idle while
+  // the fetch is pending), so activeRef is false and nothing is ended.
+  useLayoutEffect(
+    () => () => {
+      if (!activeRef.current) return;
+      activeRef.current = false;
+      endedRef.current = true;
+      restorePage();
+      setPhase("done");
+    },
+    [],
+  );
+
+  const end = useCallback(() => {
+    endedRef.current = true;
     setPhase("done");
   }, []);
 
+  const skip = useCallback(() => {
+    setAnnounce("Build tour skipped");
+    end();
+  }, [end]);
+
   // Single RAF-driven scheduler; virtual time advances at the current speed.
   useEffect(() => {
-    if (!active || steps.length === 0) return;
+    if (!active || endedRef.current || steps.length === 0) return;
 
     const slot = slotMs(steps.length);
     let raf = 0;
@@ -166,12 +205,23 @@ export default function BuildTour() {
     let offsets: number[] = [];
     let scrolled: boolean[] = [];
     let moved: boolean[] = [];
+    /** Per hop: real time the scroll began, last measured top, stable frame count. */
+    let scrollAt: number[] = [];
+    let lastTop: number[] = [];
+    let stable: number[] = [];
     let labelLength = 0;
 
     const bottomInset = () => (barRef.current?.offsetHeight ?? 120) + 24;
 
-    const moveCursor = (role: string, to: Point) => {
+    /** Glide duration that still lands before the slot ends (faster if settling ate it). */
+    const glideFor = () => {
+      const remainingS = (slot - t) / speedRef.current / 1000;
+      return Math.max(MIN_MOVE_S, Math.min(MOVE_S / speedRef.current, remainingS * 0.9));
+    };
+
+    const moveCursor = (role: string, to: Point, duration = MOVE_S / speedRef.current) => {
       positions[role] = to;
+      setMoveS(duration);
       setCursors((prev) => ({ ...prev, [role]: to }));
       setLabelPos(placeNear(to, LABEL_BOX, viewport(), { bottomInset: bottomInset() }));
     };
@@ -194,6 +244,9 @@ export default function BuildTour() {
       offsets = hopOffsets(slot, hops.length);
       scrolled = hops.map(() => false);
       moved = hops.map(() => false);
+      scrollAt = hops.map(() => 0);
+      lastTop = hops.map(() => Number.NaN);
+      stable = hops.map(() => 0);
       labelLength = `${step.role} · ${truncateLabel(step.action)}`.length;
       setStepIndex(i);
       setTyped(0);
@@ -215,6 +268,21 @@ export default function BuildTour() {
       }
     };
 
+    /** Before leaving a step, reveal hops whose scroll never settled in time. */
+    const flushStep = () => {
+      let lastPending = -1;
+      for (let h = 0; h < hops.length; h++) {
+        if (moved[h]) continue;
+        moved[h] = true;
+        hops[h].setAttribute(SHOWN_ATTR, "");
+        lastPending = h;
+      }
+      if (lastPending >= 0) {
+        const role = steps[idx].role;
+        moveCursor(role, pointFor(hops[lastPending], role), MIN_MOVE_S);
+      }
+    };
+
     const tick = (now: number) => {
       const dt = Math.min(now - last, 100);
       last = now;
@@ -222,7 +290,7 @@ export default function BuildTour() {
       if (completeFor >= 0) {
         completeFor += dt;
         if (completeFor >= COMPLETE_HOLD_MS) {
-          stop();
+          end();
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
@@ -242,20 +310,34 @@ export default function BuildTour() {
 
       for (let h = 0; h < hops.length; h++) {
         const el = hops[h];
-        const hopLen = slot / hops.length;
-        const settle = pinned[h] ? 0 : Math.min(450, hopLen * 0.5);
         if (!scrolled[h] && t >= offsets[h]) {
           scrolled[h] = true;
+          scrollAt[h] = now;
           if (!pinned[h]) el.scrollIntoView({ behavior: "smooth", block: "start" });
         }
-        if (!moved[h] && t >= offsets[h] + settle) {
+        if (!scrolled[h] || moved[h]) continue;
+        // Measure only once the smooth scroll has settled: the rect must be
+        // unchanged for a few frames (after a short grace for the scroll to
+        // begin), capped in real time. Polled here, so nothing can leak.
+        let settled = pinned[h];
+        if (!settled) {
+          const top = el.getBoundingClientRect().top;
+          stable[h] = Math.abs(top - lastTop[h]) < 0.5 ? stable[h] + 1 : 0;
+          lastTop[h] = top;
+          const waited = now - scrollAt[h];
+          settled =
+            (waited >= SETTLE_MIN_MS && stable[h] >= SETTLE_STABLE_FRAMES) ||
+            waited >= SETTLE_CAP_MS;
+        }
+        if (settled) {
           moved[h] = true;
-          moveCursor(step.role, pointFor(el, step.role));
+          moveCursor(step.role, pointFor(el, step.role), glideFor());
           el.setAttribute(SHOWN_ATTR, "");
         }
       }
 
       if (t >= slot) {
+        flushStep();
         if (idx + 1 < steps.length) {
           beginStep(idx + 1);
         } else {
@@ -269,17 +351,17 @@ export default function BuildTour() {
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [active, steps, roles, stop]);
+  }, [active, steps, roles, end]);
 
   // Escape skips.
   useEffect(() => {
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") stop();
+      if (e.key === "Escape") skip();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [active, stop]);
+  }, [active, skip]);
 
   const toggleSpeed = () => {
     const next = nextSpeed(speed);
@@ -294,7 +376,7 @@ export default function BuildTour() {
   const step = steps[stepIndex];
   const labelText = step ? `${step.role} · ${truncateLabel(step.action)}` : "";
   const typingDone = typed >= labelText.length;
-  const moveDuration = 0.7 / speed;
+  const moveDuration = moveS;
 
   return createPortal(
     <>
@@ -413,14 +495,19 @@ export default function BuildTour() {
                   </button>
                   <Link
                     href="/build-trace"
-                    onClick={stop}
+                    onClick={end}
                     className="flex min-h-11 items-center rounded-md px-2 text-xs text-accent hover:bg-bg"
                   >
                     View build trace
                   </Link>
+                  <span className="hidden whitespace-nowrap px-1 text-xs text-muted sm:inline">
+                    <kbd className="rounded border border-border px-1 font-mono text-[10px]">Esc</kbd>{" "}
+                    to skip
+                  </span>
                   <button
                     type="button"
-                    onClick={stop}
+                    onClick={skip}
+                    aria-label="Skip build tour"
                     className="min-h-11 min-w-11 rounded-md px-2 text-xs text-text hover:bg-bg"
                   >
                     Skip
