@@ -149,7 +149,7 @@ function TraceTimelineSection() {
     start: s.start,
     end: s.end,
     durationSeconds: s.durationSeconds,
-    hasCommit: s.git !== null || s.commit !== null,
+    hasCommit: s.git != null || s.commit != null,
   }));
 
   return (

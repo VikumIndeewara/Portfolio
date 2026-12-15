@@ -32,10 +32,12 @@ const NOSCRIPT_CSS =
  * Build-tour anti-flash (components/BuildTour.tsx, lib/build-tour.js): hide toured
  * content before first paint, but only when the tour will actually play — on "/",
  * without reduced motion, on a first visit. A 6s safety timeout always un-hides.
+ * Sets window.__btArmed so the tour only plays after this hard load (not after a
+ * client-side navigation to "/").
  */
 const BT_PENDING_CSS = "html.bt-pending [data-section] *{opacity:0}";
 const BT_PENDING_SCRIPT =
-  '(function(){try{var d=document.documentElement;if(location.pathname!=="/")return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(localStorage.getItem("buildTourSeen"))return;d.classList.add("bt-pending");setTimeout(function(){d.classList.remove("bt-pending")},6000)}catch(e){}})()';
+  '(function(){try{var d=document.documentElement;if(location.pathname!=="/")return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(localStorage.getItem("buildTourSeen"))return;d.classList.add("bt-pending");window.__btArmed=true;setTimeout(function(){d.classList.remove("bt-pending")},6000)}catch(e){}})()';
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

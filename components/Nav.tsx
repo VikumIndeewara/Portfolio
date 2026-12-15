@@ -95,13 +95,16 @@ export default function Nav() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !e.defaultPrevented) {
+        // Consume the key so other Escape handlers (e.g. the build tour) ignore it.
+        e.preventDefault();
         setOpen(false);
         buttonRef.current?.focus();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // Capture phase: runs before document-level bubble listeners.
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [open]);
 
   // Close the mobile menu once the viewport reaches the desktop breakpoint.
