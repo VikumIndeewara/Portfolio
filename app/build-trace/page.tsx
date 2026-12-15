@@ -68,6 +68,15 @@ function RoleDot({ role }: { role: string }) {
 
 /* ---------- 1. Summary ---------- */
 
+/** "1 logged error, resolved by a later fix." / "2 logged errors, 1 resolved by a later fix." */
+function errorsCaption(errors: number, resolved: number): string {
+  if (errors === 0) return "No errors were logged.";
+  const logged = `${errors} logged ${errors === 1 ? "error" : "errors"}`;
+  if (resolved === errors) return `${logged}, ${errors === 1 ? "resolved" : "all resolved"} by a later fix.`;
+  if (resolved === 0) return `${logged}, none fixed yet.`;
+  return `${logged}, ${resolved} resolved by a later fix.`;
+}
+
 function TraceSummary() {
   const { totals } = trace;
   const roles = orderedRoles(totals.byRole);
@@ -118,8 +127,8 @@ function TraceSummary() {
               ))}
             </ul>
           </StatTile>
-          <StatTile value={totals.errors} label="Errors open">
-            <p className="mt-3 text-xs text-muted">Steps left in an error state.</p>
+          <StatTile value={totals.openErrors} label="Errors open">
+            <p className="mt-3 text-xs text-muted">{errorsCaption(totals.errors, totals.resolvedErrors)}</p>
           </StatTile>
           <StatTile value={totals.fixed} label="Errors fixed">
             <p className="mt-3 text-xs text-muted">Errors that occurred during a step and were fixed.</p>
@@ -150,6 +159,7 @@ function TraceTimelineSection() {
     end: s.end,
     durationSeconds: s.durationSeconds,
     hasCommit: s.git != null || s.commit != null,
+    resolvedBy: s.resolvedBy,
   }));
 
   return (
@@ -261,9 +271,35 @@ function CommitInfo({ step, repo }: { step: TraceStep; repo: TraceRepo | null })
   );
 }
 
+const STEP_LINK = "font-mono text-xs text-accent underline-offset-4 hover:underline";
+
+/** Cross-links between an error and the later step that fixed it. */
+function ResolutionLinks({ step }: { step: TraceStep }) {
+  if (step.resolvedBy) {
+    return (
+      <a href={`#step-${step.resolvedBy}`} className={STEP_LINK}>
+        {`resolved by ${step.resolvedBy}`}
+      </a>
+    );
+  }
+  if (!step.resolves?.length) return null;
+  return (
+    <span className="font-mono text-xs text-muted">
+      {step.resolves.map((id, i) => (
+        <span key={id}>
+          {i > 0 && ", "}
+          <a href={`#step-${id}`} className={STEP_LINK}>
+            {i === 0 ? `fixes ${id}` : id}
+          </a>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function StepCard({ step, repo }: { step: TraceStep; repo: TraceRepo | null }) {
   return (
-    <li className={`${CARD} p-5`}>
+    <li id={`step-${step.id}`} className={`${CARD} scroll-mt-24 p-5`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="font-mono text-sm font-semibold text-text">{step.id}</span>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-0.5 font-mono text-xs text-text">
@@ -274,6 +310,7 @@ function StepCard({ step, repo }: { step: TraceStep; repo: TraceRepo | null }) {
           )}
         </span>
         <StatusBadge status={step.status} />
+        <ResolutionLinks step={step} />
         <span className="font-mono text-xs text-muted sm:ml-auto">
           <time dateTime={step.start}>{formatTimeUtc(step.start)}</time>→
           <time dateTime={step.end}>{formatTimeUtc(step.end)}</time> UTC · {formatDuration(step.durationSeconds)}

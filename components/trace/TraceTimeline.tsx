@@ -18,6 +18,8 @@ export interface TimelineStep {
   end: string;
   durationSeconds: number | null;
   hasCommit: boolean;
+  /** Id of the later step that fixed this error, if any. */
+  resolvedBy?: string;
 }
 
 interface TraceTimelineProps {
@@ -153,7 +155,7 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
         </li>
         <li className="flex items-center gap-2">
           <StatusMarker status="error" />
-          red mark below: error
+          red mark below: error (may be resolved later)
         </li>
         <li className="flex items-center gap-2">
           <StatusMarker status="fixed" />
@@ -176,7 +178,7 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
               ))}
 
               {bars.map((bar) => {
-                const label = `${bar.id}, ${bar.role}, ${formatDuration(bar.durationSeconds)}, status ${bar.status}${bar.hasCommit ? ", committed" : ""}: ${bar.action}`;
+                const label = `${bar.id}, ${bar.role}, ${formatDuration(bar.durationSeconds)}, status ${bar.status}${bar.resolvedBy ? `, resolved by ${bar.resolvedBy}` : ""}${bar.hasCommit ? ", committed" : ""}: ${bar.action}`;
                 return (
                   <button
                     key={bar.id}
@@ -249,6 +251,7 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
                 <p className="mt-1 flex items-center gap-1.5 font-mono text-muted">
                   <StatusMarker status={active.status} />
                   {active.status}
+                  {active.resolvedBy ? `, resolved by ${active.resolvedBy}` : ""}
                   {active.hasCommit ? " · commit" : ""} · {formatTimeUtc(active.start)}–{formatTimeUtc(active.end)} UTC
                 </p>
               </div>

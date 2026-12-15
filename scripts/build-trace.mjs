@@ -168,6 +168,27 @@ function buildRepo(steps) {
   }
 }
 
+/**
+ * Links each logged error to the first later "fixed" step whose sections overlap it (or, for an
+ * error with no sections, the first later "fixed" step). Statuses are left as logged; the error
+ * gets `resolvedBy` and the fixing step gets `resolves`.
+ */
+function linkResolvedErrors(steps) {
+  const sectionsOf = (step) => (Array.isArray(step.sections) ? step.sections : []);
+  steps.forEach((step, i) => {
+    if (step.status !== "error") return;
+    const errorSections = new Set(sectionsOf(step));
+    const fixer = steps.slice(i + 1).find(
+      (later) =>
+        later.status === "fixed" &&
+        (errorSections.size === 0 || sectionsOf(later).some((s) => errorSections.has(s))),
+    );
+    if (!fixer) return;
+    step.resolvedBy = fixer.id;
+    (fixer.resolves ??= []).push(step.id);
+  });
+}
+
 function main() {
   const { input, output } = parseArgs(process.argv.slice(2));
   const { steps: entries, invalid } = readTrace(input);
@@ -183,6 +204,8 @@ function main() {
     commits: 0,
     stepsWithoutCommit: 0,
     errors: 0,
+    openErrors: 0,
+    resolvedErrors: 0,
     fixed: 0,
     byStatus: { ok: 0, error: 0, fixed: 0, other: 0 },
     byRole: {},
@@ -236,8 +259,12 @@ function main() {
     return step;
   });
 
+  linkResolvedErrors(steps);
+
   totals.commits = distinctCommits.size;
   totals.errors = totals.byStatus.error;
+  totals.resolvedErrors = steps.filter((s) => s.status === "error" && s.resolvedBy).length;
+  totals.openErrors = totals.errors - totals.resolvedErrors;
   totals.fixed = totals.byStatus.fixed;
 
   const result = {
@@ -259,7 +286,7 @@ function main() {
 
   const roles = Object.entries(totals.byRole).map(([r, n]) => `${r} ${n}`).join(", ");
   console.log(
-    `Trace: ${totals.steps} steps, ${totals.commits} commits, ${totals.errors} errors, ` +
+    `Trace: ${totals.steps} steps, ${totals.commits} commits, ${totals.errors} errors (${totals.openErrors} open), ` +
       `${totals.fixed} fixed, ${totals.invalidLines} invalid lines; roles: ${roles}. ` +
       `Wrote ${relative(ROOT, output).replace(/\\/g, "/")}.`,
   );

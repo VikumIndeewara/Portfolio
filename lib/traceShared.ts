@@ -32,13 +32,22 @@ export interface TraceStep {
   durationSeconds: number | null;
   git: TraceGitInfo | null;
   gitMissing?: boolean;
+  /** On an error step: id of the later "fixed" step that resolved it. */
+  resolvedBy?: string;
+  /** On a "fixed" step: ids of the earlier error steps it resolved. */
+  resolves?: string[];
 }
 
 export interface TraceTotals {
   steps: number;
   commits: number;
   stepsWithoutCommit: number;
+  /** Steps logged with status "error". */
   errors: number;
+  /** Logged errors with no later fixing step. */
+  openErrors: number;
+  /** Logged errors resolved by a later "fixed" step. */
+  resolvedErrors: number;
   fixed: number;
   byStatus: Record<string, number>;
   byRole: Record<string, number>;
