@@ -1,0 +1,217 @@
+#!/usr/bin/env node
+// Builds public/trace/build-trace.json from trace/trace.jsonl, enriched with git metadata.
+// Usage: node scripts/build-trace.mjs [--input <path>] [--output <path>]
+// Privacy: the output is served publicly, so no author/committer names or emails are included.
+
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const DEFAULT_INPUT = "trace/trace.jsonl";
+const DEFAULT_OUTPUT = "public/trace/build-trace.json";
+const SEP = "\x1f";
+
+function parseArgs(argv) {
+  const opts = { input: DEFAULT_INPUT, output: DEFAULT_OUTPUT };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if ((arg === "--input" || arg === "--output") && argv[i + 1]) {
+      opts[arg.slice(2)] = argv[++i];
+    } else {
+      console.warn(`Ignoring unknown or incomplete argument: ${arg}`);
+    }
+  }
+  return { input: resolve(ROOT, opts.input), output: resolve(ROOT, opts.output) };
+}
+
+function git(args) {
+  return execFileSync("git", args, {
+    cwd: ROOT,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  }).trim();
+}
+
+function gitAvailable() {
+  try {
+    git(["rev-parse", "--is-inside-work-tree"]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function parseShortstat(text) {
+  const num = (re) => Number(text.match(re)?.[1] ?? 0);
+  return {
+    filesChanged: num(/(\d+) files? changed/),
+    insertions: num(/(\d+) insertions?\(\+\)/),
+    deletions: num(/(\d+) deletions?\(-\)/),
+  };
+}
+
+const commitCache = new Map();
+
+function lookupCommit(ref) {
+  if (commitCache.has(ref)) return commitCache.get(ref);
+  let info = null;
+  try {
+    const [hash, shortHash, date, subject] = git([
+      "show", "-s", `--format=%H${SEP}%h${SEP}%cI${SEP}%s`, ref, "--",
+    ]).split(SEP);
+    const stats = parseShortstat(git(["show", "--shortstat", "--format=", hash, "--"]));
+    info = { hash, shortHash, date, subject, ...stats };
+  } catch {
+    info = null;
+  }
+  commitCache.set(ref, info);
+  return info;
+}
+
+function readTrace(path) {
+  let text;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch (err) {
+    console.error(`Error: cannot read trace file ${path} (${err.code ?? err.message})`);
+    process.exit(1);
+  }
+  const steps = [];
+  const invalid = [];
+  text.split(/\r?\n/).forEach((raw, idx) => {
+    if (!raw.trim()) return;
+    try {
+      const entry = JSON.parse(raw);
+      if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+        throw new Error("line is not a JSON object");
+      }
+      steps.push(entry);
+    } catch (err) {
+      invalid.push({ line: idx + 1, error: err.message });
+    }
+  });
+  return { steps, invalid };
+}
+
+function durationSeconds(start, end) {
+  const s = Date.parse(start);
+  const e = Date.parse(end);
+  return Number.isFinite(s) && Number.isFinite(e) ? (e - s) / 1000 : null;
+}
+
+function increment(obj, key) {
+  obj[key] = (obj[key] ?? 0) + 1;
+}
+
+function buildRepo(steps) {
+  try {
+    const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
+    const head = git(["rev-parse", "--short", "HEAD"]);
+    const hashes = git(["log", "--reverse", "--format=%H", "HEAD"]).split("\n").filter(Boolean);
+    const commits = hashes.map((hash) => {
+      const info = lookupCommit(hash);
+      return {
+        ...info,
+        steps: steps.filter((s) => s.git?.hash === hash).map((s) => s.id),
+      };
+    });
+    return { branch, head, commits };
+  } catch {
+    return null;
+  }
+}
+
+function main() {
+  const { input, output } = parseArgs(process.argv.slice(2));
+  const { steps: entries, invalid } = readTrace(input);
+
+  for (const bad of invalid) {
+    console.warn(`Warning: skipped malformed line ${bad.line}: ${bad.error}`);
+  }
+
+  const hasGit = gitAvailable();
+
+  const totals = {
+    steps: entries.length,
+    commits: 0,
+    stepsWithoutCommit: 0,
+    errors: 0,
+    fixed: 0,
+    byStatus: { ok: 0, error: 0, fixed: 0, other: 0 },
+    byRole: {},
+    bySection: {},
+    durationSeconds: 0,
+    firstStart: null,
+    lastEnd: null,
+    invalidLines: invalid.length,
+  };
+
+  const distinctCommits = new Set();
+  let firstStartMs = Infinity;
+  let lastEndMs = -Infinity;
+
+  const steps = entries.map((entry) => {
+    const step = { ...entry, durationSeconds: durationSeconds(entry.start, entry.end) };
+
+    if (step.durationSeconds !== null) totals.durationSeconds += step.durationSeconds;
+    const startMs = Date.parse(entry.start);
+    const endMs = Date.parse(entry.end);
+    if (Number.isFinite(startMs) && startMs < firstStartMs) {
+      firstStartMs = startMs;
+      totals.firstStart = entry.start;
+    }
+    if (Number.isFinite(endMs) && endMs > lastEndMs) {
+      lastEndMs = endMs;
+      totals.lastEnd = entry.end;
+    }
+
+    if (entry.status in totals.byStatus) totals.byStatus[entry.status]++;
+    else totals.byStatus.other++;
+    increment(totals.byRole, entry.role ?? "unknown");
+    for (const section of Array.isArray(entry.sections) ? entry.sections : []) {
+      increment(totals.bySection, section);
+    }
+
+    if (entry.commit) {
+      distinctCommits.add(entry.commit);
+      step.git = hasGit ? lookupCommit(String(entry.commit)) : null;
+      if (!step.git) step.gitMissing = true;
+    } else {
+      totals.stepsWithoutCommit++;
+      step.git = null;
+    }
+    return step;
+  });
+
+  totals.commits = distinctCommits.size;
+  totals.errors = totals.byStatus.error;
+  totals.fixed = totals.byStatus.fixed;
+
+  const result = {
+    generatedAt: new Date().toISOString(),
+    source: relative(ROOT, input).replace(/\\/g, "/"),
+    totals,
+    repo: hasGit ? buildRepo(steps) : null,
+    steps,
+    invalid,
+  };
+
+  try {
+    mkdirSync(dirname(output), { recursive: true });
+    writeFileSync(output, JSON.stringify(result, null, 2) + "\n", "utf8");
+  } catch (err) {
+    console.error(`Error: cannot write ${output} (${err.message})`);
+    process.exit(1);
+  }
+
+  const roles = Object.entries(totals.byRole).map(([r, n]) => `${r} ${n}`).join(", ");
+  console.log(
+    `Trace: ${totals.steps} steps, ${totals.commits} commits, ${totals.errors} errors, ` +
+      `${totals.fixed} fixed, ${totals.invalidLines} invalid lines; roles: ${roles}. ` +
+      `Wrote ${relative(ROOT, output).replace(/\\/g, "/")}.`,
+  );
+}
+
+main();
