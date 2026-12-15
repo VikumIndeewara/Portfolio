@@ -1,14 +1,17 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { motion, type TargetAndTransition, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
+import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 export type RevealDirection = "up" | "left" | "right";
 
 const OFFSET = 24;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-function hiddenFor(direction: RevealDirection) {
+const SHOWN = { opacity: 1, x: 0, y: 0 } as const;
+
+function hiddenFor(direction: RevealDirection): TargetAndTransition {
   switch (direction) {
     case "left":
       return { opacity: 0, x: -OFFSET };
@@ -18,6 +21,13 @@ function hiddenFor(direction: RevealDirection) {
       return { opacity: 0, y: OFFSET };
   }
 }
+
+/*
+ * Hydration note: the same motion element is always rendered. The server and
+ * hydration pass use the animated variant (reduce === false). If the user
+ * prefers reduced motion, the `key` changes right after hydration, remounting
+ * the element with `initial={false}` so it renders directly in its final state.
+ */
 
 interface RevealProps {
   children: ReactNode;
@@ -34,16 +44,16 @@ export default function Reveal({
   delay = 0,
   className,
 }: RevealProps) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+  const reduce = usePrefersReducedMotion();
 
   return (
     <motion.div
+      key={reduce ? "static" : "animated"}
       className={className}
-      initial={hiddenFor(direction)}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      initial={reduce ? false : hiddenFor(direction)}
+      whileInView={SHOWN}
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, ease: EASE, delay }}
+      transition={reduce ? { duration: 0 } : { duration: 0.6, ease: EASE, delay }}
     >
       {children}
     </motion.div>
@@ -68,23 +78,22 @@ export function Stagger({
   delay = 0,
   as = "div",
 }: StaggerProps) {
-  const reduce = useReducedMotion();
-  if (reduce) {
-    const Tag = as;
-    return <Tag className={className}>{children}</Tag>;
-  }
+  const reduce = usePrefersReducedMotion();
 
   const container: Variants = {
     hidden: {},
-    visible: { transition: { staggerChildren: stagger, delayChildren: delay } },
+    visible: reduce
+      ? {}
+      : { transition: { staggerChildren: stagger, delayChildren: delay } },
   };
   const MotionTag = motion[as];
 
   return (
     <MotionTag
+      key={reduce ? "static" : "animated"}
       className={className}
       variants={container}
-      initial="hidden"
+      initial={reduce ? false : "hidden"}
       whileInView="visible"
       viewport={{ once: true, amount: 0.15 }}
     >
@@ -107,25 +116,22 @@ export function StaggerItem({
   direction = "up",
   as = "div",
 }: StaggerItemProps) {
-  const reduce = useReducedMotion();
-  if (reduce) {
-    const Tag = as;
-    return <Tag className={className}>{children}</Tag>;
-  }
+  const reduce = usePrefersReducedMotion();
 
-  const item: Variants = {
-    hidden: hiddenFor(direction),
-    visible: {
-      opacity: 1,
-      x: 0,
-      y: 0,
-      transition: { duration: 0.5, ease: EASE },
-    },
-  };
+  const item: Variants = reduce
+    ? { hidden: SHOWN, visible: SHOWN }
+    : {
+        hidden: hiddenFor(direction),
+        visible: { ...SHOWN, transition: { duration: 0.5, ease: EASE } },
+      };
   const MotionTag = motion[as];
 
   return (
-    <MotionTag className={className} variants={item}>
+    <MotionTag
+      key={reduce ? "static" : "animated"}
+      className={className}
+      variants={item}
+    >
       {children}
     </MotionTag>
   );

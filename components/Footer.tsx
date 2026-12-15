@@ -1,0 +1,38 @@
+import { Suspense } from "react";
+import { cacheLife } from "next/cache";
+import { site } from "@/content/site";
+import { ArrowUpIcon } from "@/components/ui/Icons";
+
+/** Year is cached (Cache Components forbids a bare `new Date()` in prerender). */
+async function CopyrightYear() {
+  "use cache";
+  cacheLife("days");
+  return <>{new Date().getFullYear()}</>;
+}
+
+export default function Footer() {
+  return (
+    <footer data-section="Footer" className="border-t border-border bg-bg">
+      <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-4 px-6 py-8 font-mono text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          &copy;{" "}
+          <Suspense fallback={null}>
+            <CopyrightYear />
+          </Suspense>{" "}
+          {site.name}
+          <span aria-hidden="true" className="mx-2 text-border">
+            |
+          </span>
+          Built with Next.js
+        </p>
+        <a
+          href="#top"
+          className="inline-flex items-center gap-1.5 uppercase tracking-[0.18em] transition-colors hover:text-accent"
+        >
+          Back to top
+          <ArrowUpIcon className="h-3.5 w-3.5" />
+        </a>
+      </div>
+    </footer>
+  );
+}

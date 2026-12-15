@@ -1,10 +1,17 @@
-import { site } from "@/content/site";
+import Hero from "@/components/sections/Hero";
+import About from "@/components/sections/About";
+import Projects from "@/components/sections/Projects";
+import Skills from "@/components/sections/Skills";
+import Contact from "@/components/sections/Contact";
 
-// Temporary placeholder; sections are composed here in later steps.
 export default function Home() {
   return (
-    <main className="flex flex-1 items-center justify-center px-6">
-      <p className="font-mono text-sm text-muted">{site.name} — coming soon</p>
+    <main className="flex-1">
+      <Hero />
+      <About />
+      <Projects />
+      <Skills />
+      <Contact />
     </main>
   );
 }
