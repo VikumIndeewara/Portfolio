@@ -1,46 +1,46 @@
 {
-  "generatedAt": "2026-12-15T19:25:00.007Z",
+  "generatedAt": "2026-12-15T19:48:10.852Z",
   "source": "trace/trace.jsonl",
   "totals": {
-    "steps": 29,
-    "commits": 18,
-    "stepsWithoutCommit": 9,
+    "steps": 31,
+    "commits": 19,
+    "stepsWithoutCommit": 10,
     "errors": 2,
     "openErrors": 0,
     "resolvedErrors": 2,
     "fixed": 8,
     "byStatus": {
-      "ok": 19,
+      "ok": 21,
       "error": 2,
       "fixed": 8,
       "other": 0
     },
     "byRole": {
-      "orchestrator": 9,
-      "implementation-worker": 15,
+      "orchestrator": 10,
+      "implementation-worker": 16,
       "ui-design-director": 2,
       "quality-reviewer": 3
     },
     "bySection": {
-      "Hero": 17,
-      "About": 19,
-      "Projects": 18,
-      "Skills": 15,
-      "Contact": 18,
+      "Hero": 19,
+      "About": 21,
+      "Projects": 20,
+      "Skills": 17,
+      "Contact": 20,
       "Nav": 7,
       "Footer": 4,
       "TraceSummary": 5,
       "TraceTimeline": 9,
       "TraceSteps": 5
     },
-    "durationSeconds": 7185,
+    "durationSeconds": 7667,
     "firstStart": "2026-12-15T17:07:24Z",
-    "lastEnd": "2026-12-15T19:24:58Z",
+    "lastEnd": "2026-12-15T19:48:09Z",
     "invalidLines": 0
   },
   "repo": {
     "branch": "feat/homepage",
-    "head": "d7a7968",
+    "head": "f530cb9",
     "remoteUrl": "https://github.com/VikumIndeewara/Portfolio",
     "commits": [
       {
@@ -359,6 +359,28 @@
         "deletions": 4,
         "steps": [
           "s29"
+        ]
+      },
+      {
+        "hash": "964a7fd5649fc95edb965046f08855ffee0cec4d",
+        "shortHash": "964a7fd",
+        "date": "2026-12-16T00:55:08+05:30",
+        "subject": "chore: update trace log and regenerate build-trace.json",
+        "filesChanged": 2,
+        "insertions": 213,
+        "deletions": 39,
+        "steps": []
+      },
+      {
+        "hash": "f530cb9026f6d810e003f11e4a9af46fd3796ac6",
+        "shortHash": "f530cb9",
+        "date": "2026-12-16T01:18:09+05:30",
+        "subject": "feat: faster, messier build tour (connector lines, wobble, noise) with replay button",
+        "filesChanged": 3,
+        "insertions": 384,
+        "deletions": 107,
+        "steps": [
+          "s30"
         ]
       }
     ]
@@ -1138,6 +1160,54 @@
       "resolves": [
         "s28"
       ]
+    },
+    {
+      "id": "s30",
+      "role": "implementation-worker",
+      "action": "Make tour faster and messier: ~19s total, engine-driven 350ms scroll tween, cursor wobble/overshoot/jitter, jittery diagonal connector lines between cursors, random noise marks; replay button after end/skip (engine replay()/destroy())",
+      "result": "Measured 18.9s at 1x (was ~41s). Replay re-hides and replays without reload; destroy() on unmount so replay button never strands on other pages. tsc/eslint/build pass",
+      "status": "ok",
+      "start": "2026-12-15T19:40:07Z",
+      "end": "2026-12-15T19:48:09Z",
+      "commit": "f530cb9",
+      "sections": [
+        "Hero",
+        "About",
+        "Projects",
+        "Skills",
+        "Contact"
+      ],
+      "loggedRole": "builder",
+      "durationSeconds": 482,
+      "git": {
+        "hash": "f530cb9026f6d810e003f11e4a9af46fd3796ac6",
+        "shortHash": "f530cb9",
+        "date": "2026-12-16T01:18:09+05:30",
+        "subject": "feat: faster, messier build tour (connector lines, wobble, noise) with replay button",
+        "filesChanged": 3,
+        "insertions": 384,
+        "deletions": 107
+      }
+    },
+    {
+      "id": "s31",
+      "role": "orchestrator",
+      "action": "Independent browser test of faster tour on production build (1280 and 390)",
+      "result": "Tour ends ~20s; 12-13 concurrent cursors; no pre-tour flash; no horizontal scroll; nothing hidden after end/Skip/second visit; reduced motion inert; /build-trace unaffected; no console errors. Screenshots show connector lines and noise with boxes/labels legible",
+      "status": "ok",
+      "start": "2026-12-15T19:48:09Z",
+      "end": "2026-12-15T19:48:09Z",
+      "commit": null,
+      "sections": [
+        "Hero",
+        "About",
+        "Projects",
+        "Skills",
+        "Contact"
+      ],
+      "loggedRole": "orchestrator",
+      "durationSeconds": 0,
+      "git": null
     }
   ],
   "invalid": []
