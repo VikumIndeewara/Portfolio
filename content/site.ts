@@ -174,7 +174,7 @@ export const site: Site = {
       { label: "Location", value: "Sri Lanka" }, // TODO: replace if needed
       { label: "Currently exploring", value: "Retrieval-augmented generation" },
     ],
-    headshot: null, // TODO: replace with { src: "/images/headshot.jpg", alt: "..." }
+    headshot: { src: "/images/headshot.jpeg", alt: "Portrait of Vikum Indeewara" },
   },
 
   projectsSection: { heading: "Selected projects" },
