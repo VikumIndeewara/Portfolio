@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
-import { BuildTour as BuildTourEngine, type TourStep } from "@/lib/build-tour";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  BuildTour as BuildTourEngine,
+  type TourChapterEvent,
+  type TourFinishReason,
+  type TourStep,
+} from "@/lib/build-tour";
 import { ROLE_COLORS, UNKNOWN_ROLE_COLOR, type TraceStep } from "@/lib/traceShared";
+import SiteEngineer, { type ChapterMark } from "@/components/tour/SiteEngineer";
+import { usePrefersReducedMotion } from "@/components/ui/usePrefersReducedMotion";
 
 const TRACE_URL = "/trace/build-trace.json";
 const START_DELAY_MS = 500;
@@ -34,12 +41,40 @@ function toTourSteps(raw: unknown): TourStep[] {
     }));
 }
 
+/** What the site-engineer character needs to know about the current run. */
+interface EngineerState {
+  run: number;
+  chapters: string[];
+  current: number;
+  done: ChapterMark[];
+  finish: TourFinishReason | null;
+}
+
+function applyChapter(prev: EngineerState | null, e: TourChapterEvent): EngineerState | null {
+  if (!prev) return prev;
+  if (e.phase === "start") return { ...prev, current: e.index };
+  if (prev.done[e.index]) return prev;
+  const done = prev.done.slice();
+  done[e.index] = e.skipped ? "skip" : "run";
+  return { ...prev, done };
+}
+
 /**
  * Homepage build-tour replay (engine: lib/build-tour.js). Fetches the build trace
  * at runtime and plays the tour once per browser; afterwards the engine shows a
- * floating "Replay animation" button (removed on unmount). Renders nothing.
+ * floating "Replay animation" button (removed on unmount). While a run plays,
+ * a decorative site-engineer character (components/tour/SiteEngineer.tsx) watches
+ * and ticks off each chapter; it is never shown with reduced motion.
  */
 export default function BuildTour() {
+  const reduced = usePrefersReducedMotion();
+  const [engineer, setEngineer] = useState<EngineerState | null>(null);
+  const runSeq = useRef(0);
+
+  const onEngineerExited = useCallback((run: number) => {
+    setEngineer((prev) => (prev?.run === run ? null : prev));
+  }, []);
+
   useEffect(() => {
     // Only play after a hard load of "/" that the anti-flash script armed, never
     // after a client-side navigation.
@@ -70,6 +105,19 @@ export default function BuildTour() {
           onlyFirstVisit: true,
           traceHref: "/build-trace",
           note: "Cursor movement is a visualization",
+          onStart: (chapters) => {
+            runSeq.current++;
+            setEngineer({
+              run: runSeq.current,
+              chapters,
+              current: -1,
+              done: chapters.map(() => null),
+              finish: null,
+            });
+          },
+          onChapter: (e) => setEngineer((prev) => applyChapter(prev, e)),
+          onFinish: (reason) =>
+            setEngineer((prev) => (prev ? { ...prev, finish: reason, current: -1 } : prev)),
         });
         timer = setTimeout(() => {
           if (!window.__btArmed) return;
@@ -88,6 +136,7 @@ export default function BuildTour() {
       controller.abort();
       clearTimeout(timer);
       tour?.destroy();
+      setEngineer(null); // destroy() fires no callbacks: remove the character now
       liveInstances--;
       // A StrictMode re-run mounts again synchronously; keep content hidden for it.
       queueMicrotask(() => {
@@ -96,5 +145,15 @@ export default function BuildTour() {
     };
   }, []);
 
-  return null;
+  if (!engineer || reduced) return null;
+  return (
+    <SiteEngineer
+      key={engineer.run}
+      chapters={engineer.chapters}
+      current={engineer.current}
+      done={engineer.done}
+      finish={engineer.finish}
+      onExited={() => onEngineerExited(engineer.run)}
+    />
+  );
 }

@@ -10,6 +10,18 @@ export interface TourStep {
   target?: string;
 }
 
+/** A chapter (one `data-section`) started, or all of its cursors finished. */
+export interface TourChapterEvent {
+  name: string;
+  index: number;
+  total: number;
+  phase: "start" | "done";
+  /** Set on 'done' events fired by skip() for chapters that had not finished. */
+  skipped?: boolean;
+}
+
+export type TourFinishReason = "complete" | "skip";
+
 export interface BuildTourOptions {
   steps: TourStep[];
   /** Role name → hex colour (`#rgb`, `#rrggbb`, ...). Invalid values fall back to grey. */
@@ -30,6 +42,15 @@ export interface BuildTourOptions {
   replayButton?: boolean;
   /** Called once per run when a started tour ends or is skipped. */
   onEnd?: () => void;
+  /** Called at the start of every run (incl. replay) with the chapter names, in order. */
+  onStart?: (chapters: string[]) => void;
+  /**
+   * 'start' when a chapter begins; 'done' once every cursor of that chapter has finished.
+   * On skip, 'done' fires synchronously (in order) for all unfinished chapters before onFinish.
+   */
+  onChapter?: (e: TourChapterEvent) => void;
+  /** Called after a run ends: 'complete' on its natural end, 'skip' otherwise. Not fired by destroy(). */
+  onFinish?: (reason: TourFinishReason) => void;
   /** If set, the control bar shows a "Build trace" link to this href. */
   traceHref?: string;
   /** If set, small muted text at the end of the control bar. */
