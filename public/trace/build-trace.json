@@ -1,44 +1,44 @@
 {
-  "generatedAt": "2026-12-15T18:50:57.420Z",
+  "generatedAt": "2026-12-15T19:15:56.321Z",
   "source": "trace/trace.jsonl",
   "totals": {
-    "steps": 16,
-    "commits": 10,
-    "stepsWithoutCommit": 4,
-    "errors": 0,
-    "fixed": 5,
+    "steps": 26,
+    "commits": 16,
+    "stepsWithoutCommit": 8,
+    "errors": 1,
+    "fixed": 7,
     "byStatus": {
-      "ok": 11,
-      "error": 0,
-      "fixed": 5,
+      "ok": 18,
+      "error": 1,
+      "fixed": 7,
       "other": 0
     },
     "byRole": {
-      "orchestrator": 5,
-      "implementation-worker": 8,
-      "ui-design-director": 1,
-      "quality-reviewer": 2
+      "orchestrator": 8,
+      "implementation-worker": 13,
+      "ui-design-director": 2,
+      "quality-reviewer": 3
     },
     "bySection": {
-      "Hero": 10,
-      "About": 11,
-      "Projects": 10,
-      "Skills": 8,
-      "Contact": 10,
-      "Nav": 6,
-      "Footer": 3,
-      "TraceSummary": 1,
-      "TraceTimeline": 3,
-      "TraceSteps": 1
+      "Hero": 17,
+      "About": 19,
+      "Projects": 18,
+      "Skills": 15,
+      "Contact": 18,
+      "Nav": 7,
+      "Footer": 4,
+      "TraceSummary": 3,
+      "TraceTimeline": 7,
+      "TraceSteps": 3
     },
-    "durationSeconds": 4496,
+    "durationSeconds": -174597,
     "firstStart": "2026-12-15T17:07:24Z",
-    "lastEnd": "2026-12-15T18:21:12Z",
+    "lastEnd": "2026-12-16T00:20:00Z",
     "invalidLines": 0
   },
   "repo": {
     "branch": "feat/homepage",
-    "head": "b8944a8",
+    "head": "702e715",
     "remoteUrl": "https://github.com/VikumIndeewara/Portfolio",
     "commits": [
       {
@@ -252,6 +252,78 @@
         "insertions": 130,
         "deletions": 18,
         "steps": []
+      },
+      {
+        "hash": "4443681b45a80d0d9517ae5779d223a975f5393b",
+        "shortHash": "4443681",
+        "date": "2026-12-16T00:21:53+05:30",
+        "subject": "feat: rename trace roles in output, add data-tour-target to cards, photo, CV button and facts",
+        "filesChanged": 8,
+        "insertions": 109,
+        "deletions": 31,
+        "steps": [
+          "s18"
+        ]
+      },
+      {
+        "hash": "856f67157a4e7a6734769fb85b0f0a5cc921850f",
+        "shortHash": "856f671",
+        "date": "2026-12-16T00:23:56+05:30",
+        "subject": "feat: build-trace page: exact note, role legend with counts, commit ticks, error/fixed marks",
+        "filesChanged": 2,
+        "insertions": 60,
+        "deletions": 39,
+        "steps": [
+          "s19"
+        ]
+      },
+      {
+        "hash": "809f0b56edd53733a91c50b4706dea27fa06a3af",
+        "shortHash": "809f0b5",
+        "date": "2026-12-16T00:25:44+05:30",
+        "subject": "feat: wire build-tour engine (bug fixes, trace link, note), guarded anti-flash, replay link; remove old tour",
+        "filesChanged": 12,
+        "insertions": 572,
+        "deletions": 702,
+        "steps": [
+          "s20"
+        ]
+      },
+      {
+        "hash": "abd87bb66cec5a7318bc19317f17662722bb902d",
+        "shortHash": "abd87bb",
+        "date": "2026-12-16T00:35:49+05:30",
+        "subject": "fix: build-tour hides via attribute + !important rule (no framer conflict), clip cursor layer, flip pills at right edge",
+        "filesChanged": 1,
+        "insertions": 43,
+        "deletions": 19,
+        "steps": [
+          "s22"
+        ]
+      },
+      {
+        "hash": "f3f376b2225b110f46c9126559d6f590f3fa0d48",
+        "shortHash": "f3f376b",
+        "date": "2026-12-16T00:40:56+05:30",
+        "subject": "style: designer pass on tour pills/bar and build-trace layout",
+        "filesChanged": 3,
+        "insertions": 58,
+        "deletions": 25,
+        "steps": [
+          "s24"
+        ]
+      },
+      {
+        "hash": "702e7150f93b1ce2caa997f548a76ba7dae73202",
+        "shortHash": "702e715",
+        "date": "2026-12-16T00:43:46+05:30",
+        "subject": "fix: arm tour only from anti-flash script, handle resize, a11y (bar first in tab order, focus after skip, speed label, Esc hint)",
+        "filesChanged": 5,
+        "insertions": 90,
+        "deletions": 15,
+        "steps": [
+          "s25"
+        ]
       }
     ]
   },
@@ -651,6 +723,251 @@
         "insertions": 166,
         "deletions": 75
       }
+    },
+    {
+      "id": "s17",
+      "role": "orchestrator",
+      "action": "Plan wiring of user-supplied lib/build-tour.js engine; clarify missing engine file, role names and anti-flash behaviour",
+      "result": "Engine file was missing at first; user added it. User chose: rename roles in trace output, guard anti-flash snippet. Read engine and found real bugs to fix (innerHTML injection, no focus outline, style tag leak, double onEnd). Set up playwright-core with system Chrome in scratchpad for browser tests",
+      "status": "ok",
+      "start": "2026-12-16T00:10:00Z",
+      "end": "2026-12-16T00:20:00Z",
+      "commit": null,
+      "sections": [],
+      "loggedRole": "orchestrator",
+      "durationSeconds": 600,
+      "git": null
+    },
+    {
+      "id": "s18",
+      "role": "implementation-worker",
+      "action": "Part 0+1: rename roles in trace output (loggedRole kept), new role colours, data-tour-target on project cards, profile photo, CV button and stat items",
+      "result": "Trace: 16 steps, roles orchestrator/implementation-worker/ui-design-director/quality-reviewer. All trace section names match homepage data-sections except TraceSummary/TraceTimeline/TraceSteps (on /build-trace). tsc/eslint/build pass",
+      "status": "ok",
+      "start": "2026-12-16T00:20:00Z",
+      "end": "2026-12-15T18:51:53Z",
+      "commit": "4443681",
+      "sections": [
+        "About",
+        "Projects",
+        "Contact",
+        "TraceTimeline",
+        "TraceSteps"
+      ],
+      "loggedRole": "builder",
+      "durationSeconds": -19687,
+      "git": {
+        "hash": "4443681b45a80d0d9517ae5779d223a975f5393b",
+        "shortHash": "4443681",
+        "date": "2026-12-16T00:21:53+05:30",
+        "subject": "feat: rename trace roles in output, add data-tour-target to cards, photo, CV button and facts",
+        "filesChanged": 8,
+        "insertions": 109,
+        "deletions": 31
+      }
+    },
+    {
+      "id": "s19",
+      "role": "implementation-worker",
+      "action": "Part 3: update /build-trace page - summary with errors fixed count, thin role bars with commit ticks and error/fixed marks, role legend with counts, exact 'real vs visualization' note, back link",
+      "result": "Page meets spec; 16 steps, 10 commit links to github.com/VikumIndeewara/Portfolio; trace JSON still out of client bundles. tsc/build pass. Error mark code path shared with fixed rings but no error step exists to show it",
+      "status": "ok",
+      "start": "2026-12-16T00:23:00Z",
+      "end": "2026-12-15T18:53:56Z",
+      "commit": "856f671",
+      "sections": [
+        "TraceSummary",
+        "TraceTimeline",
+        "TraceSteps"
+      ],
+      "loggedRole": "builder",
+      "durationSeconds": -19744,
+      "git": {
+        "hash": "856f67157a4e7a6734769fb85b0f0a5cc921850f",
+        "shortHash": "856f671",
+        "date": "2026-12-16T00:23:56+05:30",
+        "subject": "feat: build-trace page: exact note, role legend with counts, commit ticks, error/fixed marks",
+        "filesChanged": 2,
+        "insertions": 60,
+        "deletions": 39
+      }
+    },
+    {
+      "id": "s20",
+      "role": "implementation-worker",
+      "action": "Part 2: wire lib/build-tour.js into components/BuildTour.tsx, fix engine bugs (innerHTML injection, style leak, double onEnd, focus outline, box measured mid-scroll), guarded anti-flash in layout, Replay the build footer link, remove old tour",
+      "result": "Engine animation logic unchanged; d.ts added; anti-flash only on / first visit without reduced motion; old components/tour and lib/tour.ts deleted. tsc/eslint (0 problems)/build pass, verified by orchestrator. Not yet browser-tested",
+      "status": "ok",
+      "start": "2026-12-16T00:23:00Z",
+      "end": "2026-12-15T18:55:45Z",
+      "commit": "809f0b5",
+      "sections": [
+        "Hero",
+        "About",
+        "Projects",
+        "Skills",
+        "Contact",
+        "Footer"
+      ],
+      "loggedRole": "builder",
+      "durationSeconds": -19635,
+      "git": {
+        "hash": "809f0b56edd53733a91c50b4706dea27fa06a3af",
+        "shortHash": "809f0b5",
+        "date": "2026-12-16T00:25:44+05:30",
+        "subject": "feat: wire build-tour engine (bug fixes, trace link, note), guarded anti-flash, replay link; remove old tour",
+        "filesChanged": 12,
+        "insertions": 572,
+        "deletions": 702
+      }
+    },
+    {
+      "id": "s21",
+      "role": "orchestrator",
+      "action": "Browser-test tour with Playwright (system Chrome) on dev server at 1280px and 390px: screenshots at 1/4/10/20s, end state, second visit, Skip, reduced motion, direct /build-trace",
+      "result": "Concurrent cursors (6 at 4s, 10 at 10s), boxes fit components, tour ends ~41s, no console errors, reduced motion and /build-trace direct OK. Bugs: engine inline-opacity hiding conflicts with framer-motion (hero visible before its chapter; hero label/tagline and skill chips stuck invisible after end/Skip); cursors/pills overflow right edge causing horizontal scroll",
+      "status": "error",
+      "start": "2026-12-16T00:34:00Z",
+      "end": "2026-12-15T19:00:52Z",
+      "commit": null,
+      "sections": [
+        "Hero",
+        "About",
+        "Projects",
+        "Skills",
+        "Contact"
+      ],
+      "loggedRole": "orchestrator",
+      "durationSeconds": -19988,
+      "git": null
+    },
+    {
+      "id": "s22",
+      "role": "implementation-worker",
+      "action": "Fix tour bugs from browser test: engine hide/reveal conflicting with framer-motion inline opacity; cursors/pills causing horizontal scroll",
+      "result": "Hide via data-bt-hidden + !important stylesheet rule, reveal via keyframe using translate (framer transform untouched); layer clipped to viewport width; pills flip left at right edge. Re-test on dev (orchestrator): page blank at start, 6-10 concurrent cursors, no horizontal scroll, nothing hidden after end/Skip/second visit at 1280 and 390, no console errors",
+      "status": "fixed",
+      "start": "2026-12-16T00:37:00Z",
+      "end": "2026-12-15T19:05:49Z",
+      "commit": "abd87bb",
+      "sections": [
+        "Hero",
+        "About",
+        "Projects",
+        "Skills",
+        "Contact"
+      ],
+      "loggedRole": "builder",
+      "durationSeconds": -19871,
+      "git": {
+        "hash": "abd87bb66cec5a7318bc19317f17662722bb902d",
+        "shortHash": "abd87bb",
+        "date": "2026-12-16T00:35:49+05:30",
+        "subject": "fix: build-tour hides via attribute + !important rule (no framer conflict), clip cursor layer, flip pills at right edge",
+        "filesChanged": 1,
+        "insertions": 43,
+        "deletions": 19
+      }
+    },
+    {
+      "id": "s23",
+      "role": "quality-reviewer",
+      "action": "Review tour wiring commits (engine fixes, BuildTour.tsx, anti-flash InlineScript, ReplayBuildButton, trace rename, /build-trace)",
+      "result": "tsc/eslint pass; no injection/leak/teardown bugs; anti-flash guard matches engine gating. Found 3 bugs: tour replays with a content flash after client-side navigation to / (inline script didn't arm), no resize handling mid-tour, seen flag set before checking for 0 chapters. Plus a11y (speed button name, bar region, focus after skip, bar late in tab order) and nits",
+      "status": "ok",
+      "start": "2026-12-16T00:45:00Z",
+      "end": "2026-12-15T19:08:15Z",
+      "commit": null,
+      "sections": [
+        "Hero",
+        "About",
+        "Projects",
+        "Skills",
+        "Contact",
+        "TraceTimeline"
+      ],
+      "loggedRole": "reviewer",
+      "durationSeconds": -20205,
+      "git": null
+    },
+    {
+      "id": "s24",
+      "role": "ui-design-director",
+      "action": "Visual pass: tour pills (clamp inside viewport, shorter, bold role), tour bar restyled to site (44px targets, focus ring, visible chapter dots), /build-trace layout (roles tile, back link spacing, grey commit ticks)",
+      "result": "0/10 pills outside viewport at 390 and 1280; bar 46px at 1280, 3 rows (14% of viewport) at 390; screenshots checked by orchestrator. tsc/eslint/build pass",
+      "status": "ok",
+      "start": "2026-12-16T00:45:00Z",
+      "end": "2026-12-15T19:10:57Z",
+      "commit": "f3f376b",
+      "sections": [
+        "Hero",
+        "About",
+        "Projects",
+        "Skills",
+        "Contact",
+        "TraceSummary",
+        "TraceTimeline"
+      ],
+      "loggedRole": "designer",
+      "durationSeconds": -20043,
+      "git": {
+        "hash": "f3f376b2225b110f46c9126559d6f590f3fa0d48",
+        "shortHash": "f3f376b",
+        "date": "2026-12-16T00:40:56+05:30",
+        "subject": "style: designer pass on tour pills/bar and build-trace layout",
+        "filesChanged": 3,
+        "insertions": 58,
+        "deletions": 25
+      }
+    },
+    {
+      "id": "s25",
+      "role": "implementation-worker",
+      "action": "Fix review findings: tour only plays when armed by anti-flash script (no replay/flash after client-side nav), resize handling, seen flag after chapter check, a11y (bar first in tab order, focus to main after skip, speed button label, Esc hint, Escape not stolen from Nav menu), perf/nits",
+      "result": "All 7 fixed; browser checks on next start: client-nav from /build-trace shows no tour, Skip reachable on 2nd Tab, resize 1280->390 no horizontal scroll, Escape skips and focus goes to main. tsc/eslint/build pass, re-verified by orchestrator",
+      "status": "fixed",
+      "start": "2026-12-16T00:50:00Z",
+      "end": "2026-12-15T19:13:46Z",
+      "commit": "702e715",
+      "sections": [
+        "Nav",
+        "Hero",
+        "About",
+        "Projects",
+        "Skills",
+        "Contact"
+      ],
+      "loggedRole": "builder",
+      "durationSeconds": -20174,
+      "git": {
+        "hash": "702e7150f93b1ce2caa997f548a76ba7dae73202",
+        "shortHash": "702e715",
+        "date": "2026-12-16T00:43:46+05:30",
+        "subject": "fix: arm tour only from anti-flash script, handle resize, a11y (bar first in tab order, focus after skip, speed label, Esc hint)",
+        "filesChanged": 5,
+        "insertions": 90,
+        "deletions": 15
+      }
+    },
+    {
+      "id": "s26",
+      "role": "orchestrator",
+      "action": "Final browser test (Playwright, system Chrome) on production build at 1280 and 390: screenshots 1/4/10/20s, end, second visit, Skip, reduced motion, direct /build-trace, pre-tour flash",
+      "result": "All checks pass: blank start, no pre-tour flash, 6-10 concurrent cursors with boxes, 7 chapters, ends ~41s, no horizontal scroll, nothing hidden after end/Skip/second visit, reduced motion inert, no console errors. Dev server on :3000 serves stale CSS (needs restart), so final run used next start",
+      "status": "ok",
+      "start": "2026-12-16T00:55:00Z",
+      "end": "2026-12-15T19:15:54Z",
+      "commit": null,
+      "sections": [
+        "Hero",
+        "About",
+        "Projects",
+        "Skills",
+        "Contact"
+      ],
+      "loggedRole": "orchestrator",
+      "durationSeconds": -20346,
+      "git": null
     }
   ],
   "invalid": []
