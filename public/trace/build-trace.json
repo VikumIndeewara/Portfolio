@@ -1,44 +1,44 @@
 {
-  "generatedAt": "2026-12-15T17:53:46.333Z",
+  "generatedAt": "2026-12-15T18:21:14.174Z",
   "source": "trace/trace.jsonl",
   "totals": {
-    "steps": 13,
-    "commits": 8,
-    "stepsWithoutCommit": 3,
+    "steps": 16,
+    "commits": 10,
+    "stepsWithoutCommit": 4,
     "errors": 0,
-    "fixed": 4,
+    "fixed": 5,
     "byStatus": {
-      "ok": 9,
+      "ok": 11,
       "error": 0,
-      "fixed": 4,
+      "fixed": 5,
       "other": 0
     },
     "byRole": {
       "orchestrator": 5,
-      "builder": 6,
+      "builder": 8,
       "designer": 1,
-      "reviewer": 1
+      "reviewer": 2
     },
     "bySection": {
-      "Hero": 7,
-      "About": 8,
-      "Projects": 7,
-      "Skills": 5,
-      "Contact": 7,
+      "Hero": 10,
+      "About": 11,
+      "Projects": 10,
+      "Skills": 8,
+      "Contact": 10,
       "Nav": 6,
       "Footer": 3,
       "TraceSummary": 1,
-      "TraceTimeline": 1,
+      "TraceTimeline": 3,
       "TraceSteps": 1
     },
-    "durationSeconds": 1265,
+    "durationSeconds": 4496,
     "firstStart": "2026-12-15T17:07:24Z",
-    "lastEnd": "2026-12-15T17:53:45Z",
+    "lastEnd": "2026-12-15T18:21:12Z",
     "invalidLines": 0
   },
   "repo": {
     "branch": "feat/homepage",
-    "head": "85414a6",
+    "head": "49cdc11",
     "remoteUrl": "https://github.com/VikumIndeewara/Portfolio",
     "commits": [
       {
@@ -207,6 +207,40 @@
         "deletions": 19,
         "steps": [
           "s13"
+        ]
+      },
+      {
+        "hash": "aac88388ba9140979d5754ca11f530cf786eacd9",
+        "shortHash": "aac8838",
+        "date": "2026-12-15T23:23:52+05:30",
+        "subject": "chore: update trace log and regenerate build-trace.json",
+        "filesChanged": 2,
+        "insertions": 64,
+        "deletions": 10,
+        "steps": []
+      },
+      {
+        "hash": "56186ceb45eae94dc95ce62dcdb695377673bae9",
+        "shortHash": "56186ce",
+        "date": "2026-12-15T23:45:33+05:30",
+        "subject": "feat: add first-visit BuildTour replaying the build trace on the homepage",
+        "filesChanged": 6,
+        "insertions": 703,
+        "deletions": 83,
+        "steps": [
+          "s14"
+        ]
+      },
+      {
+        "hash": "49cdc112e86dbeec0bae2d9678bdefc0f2ebd4bd",
+        "shortHash": "49cdc11",
+        "date": "2026-12-15T23:51:12+05:30",
+        "subject": "fix: end BuildTour on route hide, measure cursor after scroll settles, keep trace JSON out of client bundle, a11y fixes",
+        "filesChanged": 5,
+        "insertions": 166,
+        "deletions": 75,
+        "steps": [
+          "s16"
         ]
       }
     ]
@@ -515,6 +549,81 @@
         "filesChanged": 7,
         "insertions": 777,
         "deletions": 19
+      }
+    },
+    {
+      "id": "s14",
+      "role": "builder",
+      "action": "Build BuildTour: replay build-trace.json in ~45s with role-coloured SVG cursors, section fade-in, typed labels, bottom bar (progress, speed, /build-trace link, Skip), first-visit only, off under reduced motion, visualization note",
+      "result": "BuildTour + lib/tour.ts helpers (node-asserted) + lib/traceShared.ts; data fetched at runtime, not in homepage bundle (verified: trace JSON chunk only loaded by /build-trace). tsc/eslint/build pass; SSR HTML unaffected. Animation not yet seen in a browser",
+      "status": "ok",
+      "start": "2026-12-15T17:56:00Z",
+      "end": "2026-12-15T18:15:33Z",
+      "commit": "56186ce",
+      "sections": [
+        "Hero",
+        "About",
+        "Projects",
+        "Skills",
+        "Contact"
+      ],
+      "durationSeconds": 1173,
+      "git": {
+        "hash": "56186ceb45eae94dc95ce62dcdb695377673bae9",
+        "shortHash": "56186ce",
+        "date": "2026-12-15T23:45:33+05:30",
+        "subject": "feat: add first-visit BuildTour replaying the build trace on the homepage",
+        "filesChanged": 6,
+        "insertions": 703,
+        "deletions": 83
+      }
+    },
+    {
+      "id": "s15",
+      "role": "reviewer",
+      "action": "Review BuildTour (56186ce) and /build-trace page (85414a6)",
+      "result": "tsc/eslint/build pass. Found 2 bugs (tour replays undimmed after navigating away and back because Activity hides instead of unmounting; cursor measured mid smooth-scroll), 1 perf (TraceTimeline client chunk ships full trace JSON), a11y gaps (no skip announcement, Esc hint, Skip label) and 2 nits. Gating, StrictMode and listener cleanup confirmed correct",
+      "status": "ok",
+      "start": "2026-12-15T18:01:00Z",
+      "end": "2026-12-15T18:18:06Z",
+      "commit": null,
+      "sections": [
+        "Hero",
+        "About",
+        "Projects",
+        "Skills",
+        "Contact",
+        "TraceTimeline"
+      ],
+      "durationSeconds": 1026,
+      "git": null
+    },
+    {
+      "id": "s16",
+      "role": "builder",
+      "action": "Fix BuildTour/build-trace review findings: Activity hide ends tour, cursor waits for scroll to settle, trace JSON out of client chunk, Esc hint/skip announcement/focus-within, timeline nits",
+      "result": "All 6 fixed. tsc/eslint/build pass; no client chunk contains the trace JSON (verified by orchestrator). Strict Mode and Activity handling reasoned through, not yet tested in a browser",
+      "status": "fixed",
+      "start": "2026-12-15T18:04:00Z",
+      "end": "2026-12-15T18:21:12Z",
+      "commit": "49cdc11",
+      "sections": [
+        "Hero",
+        "About",
+        "Projects",
+        "Skills",
+        "Contact",
+        "TraceTimeline"
+      ],
+      "durationSeconds": 1032,
+      "git": {
+        "hash": "49cdc112e86dbeec0bae2d9678bdefc0f2ebd4bd",
+        "shortHash": "49cdc11",
+        "date": "2026-12-15T23:51:12+05:30",
+        "subject": "fix: end BuildTour on route hide, measure cursor after scroll settles, keep trace JSON out of client bundle, a11y fixes",
+        "filesChanged": 5,
+        "insertions": 166,
+        "deletions": 75
       }
     }
   ],
