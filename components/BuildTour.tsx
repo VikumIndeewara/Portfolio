@@ -36,7 +36,8 @@ function toTourSteps(raw: unknown): TourStep[] {
 
 /**
  * Homepage build-tour replay (engine: lib/build-tour.js). Fetches the build trace
- * at runtime and plays the tour once per browser. Renders nothing.
+ * at runtime and plays the tour once per browser; afterwards the engine shows a
+ * floating "Replay animation" button (removed on unmount). Renders nothing.
  */
 export default function BuildTour() {
   useEffect(() => {
@@ -86,7 +87,7 @@ export default function BuildTour() {
     return () => {
       controller.abort();
       clearTimeout(timer);
-      tour?.skip();
+      tour?.destroy();
       liveInstances--;
       // A StrictMode re-run mounts again synchronously; keep content hidden for it.
       queueMicrotask(() => {

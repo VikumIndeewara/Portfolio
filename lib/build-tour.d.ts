@@ -14,15 +14,21 @@ export interface BuildTourOptions {
   steps: TourStep[];
   /** Role name → hex colour (`#rgb`, `#rrggbb`, ...). Invalid values fall back to grey. */
   roles: Record<string, string>;
-  /** How long one cursor works on one box (ms). Default 4200. */
+  /** How long one cursor works on one box (ms). Default 2000. */
   stepDuration?: number;
-  /** Delay between cursors starting in the same chapter (ms). Default 260. */
+  /** Delay between cursors starting in the same chapter (ms). Default 100. */
   stagger?: number;
-  /** Wait after scrolling before cursors start (ms). Default 700. */
+  /** Wait after a chapter's scroll starts before its cursors start (ms). Default 250. */
   scrollPause?: number;
+  /** Next chapter starts when the last cursor is this fraction done (0..1). Default 0.5. */
+  chapterOverlap?: number;
+  /** Duration of the scroll tween between chapters (ms, scaled by playback speed). Default 350. */
+  scrollDuration?: number;
   /** Play only once per browser (localStorage "buildTourSeen"). Default false. */
   onlyFirstVisit?: boolean;
-  /** Called once when a started tour ends or is skipped. */
+  /** Show a floating "Replay animation" button after a run ends. Default true. */
+  replayButton?: boolean;
+  /** Called once per run when a started tour ends or is skipped. */
   onEnd?: () => void;
   /** If set, the control bar shows a "Build trace" link to this href. */
   traceHref?: string;
@@ -36,8 +42,15 @@ export declare class BuildTour {
   speed: number;
   /** Starts the tour (no-op if already started/ended, reduced motion, or already seen). */
   start(): void;
-  /** Stops the tour and reveals all content. Idempotent; safe before start(). */
+  /**
+   * Stops a running tour and reveals all content (then shows the replay button).
+   * If the tour already ended, removes the replay button. Idempotent; safe before start().
+   */
   skip(): void;
+  /** Plays the tour again from the top, ignoring onlyFirstVisit. No-op while running or after destroy(). */
+  replay(): void;
+  /** Stops the tour for good and removes everything, including the replay button. */
+  destroy(): void;
   static contentBlocks(sectionEl: Element): Element[];
   static groupRect(els: Element[]): { left: number; top: number; width: number; height: number };
   static tightRect(el: Element): DOMRect;
