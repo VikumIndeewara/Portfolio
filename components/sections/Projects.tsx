@@ -11,7 +11,7 @@ export default function Projects() {
       aria-labelledby="projects-heading"
       className="relative mx-auto w-full max-w-6xl px-6 py-24 md:py-32"
     >
-      <SectionHeading id="projects" title="Selected projects" headingId="projects-heading" />
+      <SectionHeading id="projects" title={site.projectsSection.heading} headingId="projects-heading" />
 
       <Stagger
         as="ul"

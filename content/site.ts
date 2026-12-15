@@ -71,9 +71,29 @@ export interface SkillGroup {
   skills: string[];
 }
 
-export interface Contact {
+/** Copy for a section whose content lives elsewhere (e.g. a list). */
+export interface SectionCopy {
   heading: string;
+}
+
+export interface ContactLinkLabels {
+  linkedin: string;
+  github: string;
+  cv: string;
+}
+
+export interface Contact {
+  /** Short label shown in the index line ("04 / Contact"). */
+  heading: string;
+  /** Large display heading; an accent full stop is appended. */
+  title: string;
   invitation: string;
+  linkLabels: ContactLinkLabels;
+}
+
+export interface Footer {
+  builtWith: string;
+  backToTop: string;
 }
 
 export interface Site {
@@ -88,9 +108,12 @@ export interface Site {
   nav: NavLink[];
   hero: Hero;
   about: About;
+  projectsSection: SectionCopy;
   projects: Project[];
+  skillsSection: SectionCopy;
   skills: SkillGroup[];
   contact: Contact;
+  footer: Footer;
 }
 
 const name = "Your Name"; // TODO: replace
@@ -135,6 +158,8 @@ export const site: Site = {
     headshot: null, // TODO: replace with { src: "/images/headshot.jpg", alt: "..." }
   },
 
+  projectsSection: { heading: "Selected projects" },
+
   projects: [
     {
       slug: "rag-lecture-notes",
@@ -168,6 +193,8 @@ export const site: Site = {
     },
   ],
 
+  skillsSection: { heading: "Skills & tools" },
+
   skills: [
     {
       name: "Statistics & Analysis",
@@ -184,6 +211,13 @@ export const site: Site = {
 
   contact: {
     heading: "Contact",
+    title: "Let's talk",
     invitation: "Open to internships and collaborations",
+    linkLabels: { linkedin: "LinkedIn", github: "GitHub", cv: "Download CV" },
+  },
+
+  footer: {
+    builtWith: "Built with Next.js",
+    backToTop: "Back to top",
   },
 };

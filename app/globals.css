@@ -8,6 +8,7 @@
   --muted: #8b98a5;
   --accent: #22d3ee;
   --accent-strong: #06b6d4;
+  --accent-glow: color-mix(in srgb, var(--accent) 45%, transparent);
   --border: rgba(255, 255, 255, 0.08);
   --grid: rgba(255, 255, 255, 0.06);
 
@@ -51,7 +52,7 @@ samp {
 }
 
 ::selection {
-  background: rgba(34, 211, 238, 0.3);
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
   color: var(--text);
 }
 
@@ -63,4 +64,19 @@ samp {
 
 section[id] {
   scroll-margin-top: 5rem;
+}
+
+/* Project card hover/focus glow; follows the --accent token. */
+.card-glow {
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.card-glow:hover,
+.card-glow:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent),
+    0 18px 48px -16px var(--accent-glow);
 }

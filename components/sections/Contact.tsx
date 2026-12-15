@@ -39,7 +39,7 @@ export default function Contact() {
       id="contact"
       data-section="Contact"
       aria-labelledby="contact-heading"
-      className="relative overflow-hidden border-t border-border py-24 md:py-36"
+      className="relative overflow-hidden border-t border-border py-24 md:py-32"
     >
       <GridBackdrop />
       <div className="relative mx-auto w-full max-w-6xl px-6">
@@ -56,9 +56,9 @@ export default function Contact() {
         <Reveal delay={0.05}>
           <h2
             id="contact-heading"
-            className="mt-4 text-5xl font-bold tracking-tight text-text sm:text-6xl md:text-7xl"
+            className="mt-3 text-5xl font-bold tracking-tight text-text sm:text-6xl md:text-7xl"
           >
-            Let&apos;s talk<span className="text-accent">.</span>
+            {contact.title}<span className="text-accent">.</span>
           </h2>
         </Reveal>
 
@@ -70,9 +70,9 @@ export default function Contact() {
           <a
             href={`mailto:${email}`}
             aria-label={`Email ${name} at ${email}`}
-            className="group mt-10 inline-flex max-w-full items-center gap-3 break-all text-2xl font-semibold text-text transition-colors hover:text-accent sm:text-4xl md:text-5xl"
+            className="group mt-10 inline-flex max-w-full items-center gap-3 break-all text-xl font-semibold text-text transition-colors hover:text-accent sm:text-4xl md:text-5xl"
           >
-            <MailIcon className="h-7 w-7 shrink-0 text-accent sm:h-9 sm:w-9" />
+            <MailIcon className="h-6 w-6 shrink-0 text-accent sm:h-9 sm:w-9" />
             <span className="bg-linear-to-r from-accent to-accent bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 group-hover:bg-[length:100%_2px] motion-reduce:transition-none">
               {email}
             </span>
@@ -83,7 +83,7 @@ export default function Contact() {
           <StaggerItem>
             <ExternalButton
               href={linkedin}
-              label="LinkedIn"
+              label={contact.linkLabels.linkedin}
               ariaLabel={`${name} on LinkedIn (opens in a new tab)`}
               icon={<LinkedInIcon className="h-4 w-4" />}
             />
@@ -91,7 +91,7 @@ export default function Contact() {
           <StaggerItem>
             <ExternalButton
               href={github}
-              label="GitHub"
+              label={contact.linkLabels.github}
               ariaLabel={`${name} on GitHub (opens in a new tab)`}
               icon={<GitHubIcon className="h-4 w-4" />}
             />
@@ -100,7 +100,7 @@ export default function Contact() {
             <StaggerItem>
               <ExternalButton
                 href={cvUrl}
-                label="Download CV"
+                label={contact.linkLabels.cv}
                 ariaLabel={`Download ${name}'s CV (PDF)`}
                 icon={<DownloadIcon className="h-4 w-4" />}
                 download

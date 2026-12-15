@@ -23,13 +23,13 @@ export default function Footer() {
           <span aria-hidden="true" className="mx-2 text-border">
             |
           </span>
-          Built with Next.js
+          {site.footer.builtWith}
         </p>
         <a
           href="#top"
-          className="inline-flex items-center gap-1.5 uppercase tracking-[0.18em] transition-colors hover:text-accent"
+          className="inline-flex min-h-11 items-center gap-1.5 uppercase tracking-[0.18em] transition-colors hover:text-accent"
         >
-          Back to top
+          {site.footer.backToTop}
           <ArrowUpIcon className="h-3.5 w-3.5" />
         </a>
       </div>

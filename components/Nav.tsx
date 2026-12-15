@@ -95,7 +95,7 @@ export default function Nav() {
         <a
           href="#top"
           onClick={() => setOpen(false)}
-          className="group flex items-center gap-2 font-semibold tracking-tight text-text"
+          className="group flex min-h-11 items-center gap-2 font-semibold tracking-tight text-text"
         >
           <span
             aria-hidden="true"
@@ -113,7 +113,7 @@ export default function Nav() {
                 <a
                   href={`#${link.id}`}
                   aria-current={isActive ? "true" : undefined}
-                  className={`relative block px-3 py-2 font-mono text-sm transition-colors ${
+                  className={`relative flex h-11 items-center px-3 font-mono text-sm transition-colors ${
                     isActive ? "text-text" : "text-muted hover:text-text"
                   }`}
                 >
@@ -140,7 +140,7 @@ export default function Nav() {
           aria-controls={menuId}
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((o) => !o)}
-          className="relative -mr-2 flex h-10 w-10 items-center justify-center rounded-md text-text hover:bg-surface md:hidden"
+          className="relative -mr-2 flex h-11 w-11 items-center justify-center rounded-md text-text hover:bg-surface md:hidden"
         >
           <span aria-hidden="true" className="relative block h-3.5 w-5">
             <span

@@ -118,7 +118,6 @@ function HeroChart({ reduce, className = "" }: ChartProps) {
         fill="var(--muted)"
         fontSize="10"
         className="font-mono"
-        opacity="0.7"
       >
         {X_TICKS.map((t) => (
           <text key={`tx${t}`} x={px(t)} y={PLOT.bottom + 18} textAnchor="middle">
@@ -144,7 +143,7 @@ function HeroChart({ reduce, className = "" }: ChartProps) {
         strokeLinecap="round"
         initial={reduce ? false : { pathLength: 0 }}
         animate={{ pathLength: 1 }}
-        transition={draw(0.1, 0.9)}
+        transition={draw(0.1, 0.7)}
       />
 
       {/* Confidence band */}
@@ -153,7 +152,7 @@ function HeroChart({ reduce, className = "" }: ChartProps) {
         fill="url(#hero-band)"
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={draw(1.4, 1.2)}
+        transition={draw(0.9, 0.8)}
       />
 
       {/* Scatter points */}
@@ -175,7 +174,7 @@ function HeroChart({ reduce, className = "" }: ChartProps) {
               reduce
                 ? { duration: 0 }
                 : {
-                    delay: 0.5 + i * 0.045,
+                    delay: 0.35 + i * 0.03,
                     type: "spring",
                     stiffness: 500,
                     damping: 18,
@@ -195,7 +194,7 @@ function HeroChart({ reduce, className = "" }: ChartProps) {
         filter="url(#hero-glow)"
         initial={reduce ? false : { pathLength: 0 }}
         animate={{ pathLength: 1 }}
-        transition={draw(1.1, 1.6)}
+        transition={draw(0.6, 0.9)}
       />
 
       {/* Live "cursor" dot riding the curve end */}
@@ -207,7 +206,7 @@ function HeroChart({ reduce, className = "" }: ChartProps) {
         initial={reduce ? false : { opacity: 0, scale: 0 }}
         animate={{ opacity: 1, scale: 1 }}
         style={{ transformBox: "fill-box", transformOrigin: "center" }}
-        transition={draw(2.6, 0.4)}
+        transition={draw(1.45, 0.35)}
       />
       {!reduce && (
         <motion.circle
@@ -219,7 +218,7 @@ function HeroChart({ reduce, className = "" }: ChartProps) {
           style={{ transformBox: "fill-box", transformOrigin: "center" }}
           initial={{ opacity: 0, scale: 1 }}
           animate={{ opacity: [0, 0.8, 0], scale: [1, 1, 3] }}
-          transition={{ delay: 3, duration: 2, repeat: Infinity, ease: "easeOut" }}
+          transition={{ delay: 1.8, duration: 2, repeat: Infinity, ease: "easeOut" }}
         />
       )}
     </svg>
@@ -256,13 +255,13 @@ function HeroContent({ reduce }: HeroContentProps) {
       opacity: 1,
       y: "0em",
       filter: "blur(0px)",
-      transition: { duration: 0.8, ease: EASE },
+      transition: { duration: 0.7, ease: EASE },
     },
   };
   const fadeUp = (delay: number) => ({
     initial: reduce ? (false as const) : { opacity: 0, y: 16 },
     animate: { opacity: 1, y: 0 },
-    transition: reduce ? { duration: 0 } : { delay, duration: 0.7, ease: EASE },
+    transition: reduce ? { duration: 0 } : { delay, duration: 0.6, ease: EASE },
   });
 
   return (
@@ -285,7 +284,7 @@ function HeroContent({ reduce }: HeroContentProps) {
       >
         <motion.p
           {...fadeUp(0)}
-          className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-3 py-1 font-mono text-xs text-muted backdrop-blur-sm sm:text-sm"
+          className="mb-6 inline-flex items-center gap-2 rounded-2xl border border-border bg-surface/60 px-3 py-1 font-mono text-xs text-muted backdrop-blur-sm sm:rounded-full sm:text-sm"
         >
           <span aria-hidden="true" className="text-accent">
             &gt;_
@@ -354,8 +353,8 @@ function HeroContent({ reduce }: HeroContentProps) {
       <motion.a
         href="#about"
         aria-label="Scroll to About"
-        {...fadeUp(wordsEnd + 0.8)}
-        className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 rounded-full border border-border p-2 text-muted transition-colors hover:border-accent hover:text-accent"
+        {...fadeUp(wordsEnd + 0.6)}
+        className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 rounded-full border border-border p-3 text-muted transition-colors hover:border-accent hover:text-accent"
       >
         <motion.svg
           aria-hidden="true"

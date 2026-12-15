@@ -1,23 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
 import type { Project, ProjectLinkKind, ProjectMotif } from "@/content/site";
 import { ExternalIcon, GitHubIcon, ImageIcon } from "@/components/ui/Icons";
+import { usePrefersReducedMotion } from "@/components/ui/usePrefersReducedMotion";
 
-const ACCENT_RGB = "34, 211, 238";
-
+/* Lift is motion (framer); the border/shadow glow is CSS (`.card-glow` in
+ * globals.css) so it follows the --accent token and also shows under
+ * reduced motion and on keyboard focus. */
 const cardVariants: Variants = {
-  rest: {
-    y: 0,
-    borderColor: "rgba(255, 255, 255, 0.08)",
-    boxShadow: `0 0 0 0 rgba(${ACCENT_RGB}, 0), 0 0 0 0 rgba(${ACCENT_RGB}, 0)`,
-  },
+  rest: { y: 0 },
   hover: {
     y: -6,
-    borderColor: `rgba(${ACCENT_RGB}, 0.55)`,
-    boxShadow: `0 0 0 1px rgba(${ACCENT_RGB}, 0.25), 0 18px 48px -16px rgba(${ACCENT_RGB}, 0.45)`,
     transition: { type: "spring", stiffness: 300, damping: 22 },
   },
 };
@@ -214,17 +210,18 @@ interface ProjectCardProps {
 }
 
 export default function ProjectCard({ project, index }: ProjectCardProps) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const headingId = `project-${project.slug}`;
 
   return (
     <motion.article
+      key={reduce ? "static" : "animated"}
       aria-labelledby={headingId}
       variants={reduce ? undefined : cardVariants}
       initial={reduce ? undefined : "rest"}
       animate={reduce ? undefined : "rest"}
       whileHover={reduce ? undefined : "hover"}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface motion-reduce:transition-colors motion-reduce:hover:border-accent/60 motion-reduce:focus-within:border-accent/60"
+      className="card-glow group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface"
     >
       <div className="relative aspect-[16/9] overflow-hidden border-b border-border">
         <motion.div
@@ -266,7 +263,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
         </ul>
 
         {project.links.length > 0 && (
-          <div className="mt-auto flex flex-wrap gap-4 pt-6">
+          <div className="mt-auto flex flex-wrap gap-x-4 pt-4">
             {project.links.map((link) => {
               const Icon = LINK_ICON[link.kind];
               return (
@@ -276,7 +273,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${link.label}: ${project.title} (opens in a new tab)`}
-                  className="inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-accent"
+                  className="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-accent"
                 >
                   <Icon className="h-4 w-4" />
                   {link.label}

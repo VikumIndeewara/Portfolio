@@ -1,9 +1,10 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { site, type SkillGroup } from "@/content/site";
 import { Stagger, StaggerItem } from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { usePrefersReducedMotion } from "@/components/ui/usePrefersReducedMotion";
 
 const chipList: Variants = {
   hidden: {},
@@ -23,7 +24,8 @@ const CHIP_CLASS =
   "rounded-md border border-border bg-bg/70 px-3 py-1.5 font-mono text-xs text-text transition-colors hover:border-accent/60 hover:text-accent";
 
 function Chips({ skills }: { skills: string[] }) {
-  const reduce = useReducedMotion();
+  // Hydration-safe: animated on first paint, swaps to static chips if reduced.
+  const reduce = usePrefersReducedMotion();
 
   if (reduce) {
     return (
@@ -80,7 +82,7 @@ export default function Skills() {
       aria-labelledby="skills-heading"
       className="relative mx-auto w-full max-w-6xl px-6 py-24 md:py-32"
     >
-      <SectionHeading id="skills" title="Skills & tools" headingId="skills-heading" />
+      <SectionHeading id="skills" title={site.skillsSection.heading} headingId="skills-heading" />
 
       <Stagger
         as="ul"
