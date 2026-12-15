@@ -20,6 +20,8 @@ export interface TimelineStep {
   hasCommit: boolean;
   /** Id of the later step that fixed this error, if any. */
   resolvedBy?: string;
+  /** Short note when the logged times were corrected, e.g. "time corrected (c01)". */
+  correctionNote?: string;
 }
 
 interface TraceTimelineProps {
@@ -178,7 +180,7 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
               ))}
 
               {bars.map((bar) => {
-                const label = `${bar.id}, ${bar.role}, ${formatDuration(bar.durationSeconds)}, status ${bar.status}${bar.resolvedBy ? `, resolved by ${bar.resolvedBy}` : ""}${bar.hasCommit ? ", committed" : ""}: ${bar.action}`;
+                const label = `${bar.id}, ${bar.role}, ${formatDuration(bar.durationSeconds)}, status ${bar.status}${bar.resolvedBy ? `, resolved by ${bar.resolvedBy}` : ""}${bar.hasCommit ? ", committed" : ""}${bar.correctionNote ? `, ${bar.correctionNote}` : ""}: ${bar.action}`;
                 return (
                   <button
                     key={bar.id}
@@ -254,6 +256,7 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
                   {active.resolvedBy ? `, resolved by ${active.resolvedBy}` : ""}
                   {active.hasCommit ? " · commit" : ""} · {formatTimeUtc(active.start)}–{formatTimeUtc(active.end)} UTC
                 </p>
+                {active.correctionNote && <p className="mt-1 font-mono text-muted">{active.correctionNote}</p>}
               </div>
             )}
           </div>

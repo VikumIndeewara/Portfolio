@@ -36,6 +36,24 @@ export interface TraceStep {
   resolvedBy?: string;
   /** On a "fixed" step: ids of the earlier error steps it resolved. */
   resolves?: string[];
+  /** Set when a correction record changed start/end; holds the originally logged values. */
+  corrected?: TraceStepCorrected;
+}
+
+export interface TraceStepCorrected {
+  /** Id of the (last) correction record applied. */
+  by: string;
+  start?: string;
+  end?: string;
+}
+
+/** A correction record from the append-only log, applied to earlier steps. */
+export interface TraceCorrection {
+  id: string;
+  field: string;
+  reason: string;
+  /** Ids of the steps it changed. */
+  applies: string[];
 }
 
 export interface TraceTotals {
@@ -74,6 +92,7 @@ export interface BuildTrace {
   source: string;
   totals: TraceTotals;
   repo: TraceRepo | null;
+  corrections: TraceCorrection[];
   steps: TraceStep[];
   invalid: { line: number; error: string }[];
 }

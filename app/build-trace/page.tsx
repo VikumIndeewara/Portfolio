@@ -15,6 +15,15 @@ import {
   type TraceStep,
 } from "@/lib/buildTrace";
 
+/** "time corrected (c01)" for a step whose logged times were changed by a correction record. */
+function correctionNote(step: TraceStep): string | undefined {
+  return step.corrected ? `time corrected (${step.corrected.by})` : undefined;
+}
+
+function correctionReason(step: TraceStep): string | undefined {
+  return trace.corrections.find((c) => c.id === step.corrected?.by)?.reason;
+}
+
 export const metadata: Metadata = {
   title: `Build trace — ${site.name}`,
   description:
@@ -139,6 +148,12 @@ function TraceSummary() {
           {formatDuration(totals.durationSeconds)} of recorded step time
           {range && <> · {range}</>}
         </p>
+        {trace.corrections.length > 0 && (
+          <p className="mt-1 text-xs text-muted">
+            {trace.corrections.length} {trace.corrections.length === 1 ? "correction" : "corrections"} applied to
+            logged times; originals are kept in the data.
+          </p>
+        )}
 
       </div>
     </section>
@@ -160,6 +175,7 @@ function TraceTimelineSection() {
     durationSeconds: s.durationSeconds,
     hasCommit: s.git != null || s.commit != null,
     resolvedBy: s.resolvedBy,
+    correctionNote: correctionNote(s),
   }));
 
   return (
@@ -314,6 +330,11 @@ function StepCard({ step, repo }: { step: TraceStep; repo: TraceRepo | null }) {
         <span className="font-mono text-xs text-muted sm:ml-auto">
           <time dateTime={step.start}>{formatTimeUtc(step.start)}</time>→
           <time dateTime={step.end}>{formatTimeUtc(step.end)}</time> UTC · {formatDuration(step.durationSeconds)}
+          {step.corrected && (
+            <span title={correctionReason(step)} className="ml-2 cursor-help">
+              · {correctionNote(step)}
+            </span>
+          )}
         </span>
       </div>
 

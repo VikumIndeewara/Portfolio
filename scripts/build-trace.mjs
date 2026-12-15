@@ -116,6 +116,52 @@ function durationSeconds(start, end) {
   return Number.isFinite(s) && Number.isFinite(e) ? (e - s) / 1000 : null;
 }
 
+const CORRECTABLE_FIELDS = ["start", "end"];
+
+/**
+ * Splits correction records (`"type":"correction"`) from real steps. The log is append-only, so
+ * a correction overrides fields of earlier steps instead of editing their lines.
+ */
+function splitCorrections(entries) {
+  const steps = [];
+  const corrections = [];
+  for (const entry of entries) {
+    if (entry.type === "correction") corrections.push(entry);
+    else steps.push(entry);
+  }
+  return { steps, corrections };
+}
+
+/**
+ * Applies corrections in log order (later ones override earlier ones). Each corrected step gets
+ * `corrected: { by, start?, end? }` holding the originally logged values. Returns the summary
+ * list for the output.
+ */
+function applyCorrections(entries, corrections) {
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  return corrections.map((c) => {
+    const applies = [];
+    const targets = c.corrections && typeof c.corrections === "object" ? c.corrections : {};
+    for (const [stepId, fields] of Object.entries(targets)) {
+      const step = byId.get(stepId);
+      if (!step) {
+        console.warn(`Warning: correction ${c.id} names unknown step ${stepId}; ignored`);
+        continue;
+      }
+      const original = step.corrected ?? { by: null };
+      for (const field of CORRECTABLE_FIELDS) {
+        if (fields?.[field] === undefined) continue;
+        if (!(field in original)) original[field] = step[field];
+        step[field] = fields[field];
+      }
+      original.by = c.id;
+      step.corrected = original;
+      applies.push(stepId);
+    }
+    return { id: c.id ?? null, field: c.field ?? null, reason: c.reason ?? null, applies };
+  });
+}
+
 function increment(obj, key) {
   obj[key] = (obj[key] ?? 0) + 1;
 }
@@ -191,7 +237,9 @@ function linkResolvedErrors(steps) {
 
 function main() {
   const { input, output } = parseArgs(process.argv.slice(2));
-  const { steps: entries, invalid } = readTrace(input);
+  const { steps: lines, invalid } = readTrace(input);
+  const { steps: entries, corrections: correctionRecords } = splitCorrections(lines);
+  const corrections = applyCorrections(entries, correctionRecords);
 
   for (const bad of invalid) {
     console.warn(`Warning: skipped malformed line ${bad.line}: ${bad.error}`);
@@ -222,11 +270,16 @@ function main() {
 
   const steps = entries.map((entry) => {
     const role = displayRole(entry.role);
+    let duration = durationSeconds(entry.start, entry.end);
+    if (duration !== null && duration < 0) {
+      console.warn(`Warning: step ${entry.id} ends before it starts; duration left empty`);
+      duration = null;
+    }
     const step = {
       ...entry,
       role,
       loggedRole: entry.role ?? null,
-      durationSeconds: durationSeconds(entry.start, entry.end),
+      durationSeconds: duration,
     };
 
     if (step.durationSeconds !== null) totals.durationSeconds += step.durationSeconds;
@@ -272,6 +325,7 @@ function main() {
     source: relative(ROOT, input).replace(/\\/g, "/"),
     totals,
     repo: hasGit ? buildRepo(steps) : null,
+    corrections,
     steps,
     invalid,
   };
@@ -287,7 +341,7 @@ function main() {
   const roles = Object.entries(totals.byRole).map(([r, n]) => `${r} ${n}`).join(", ");
   console.log(
     `Trace: ${totals.steps} steps, ${totals.commits} commits, ${totals.errors} errors (${totals.openErrors} open), ` +
-      `${totals.fixed} fixed, ${totals.invalidLines} invalid lines; roles: ${roles}. ` +
+      `${totals.fixed} fixed, ${corrections.length} correction${corrections.length === 1 ? "" : "s"}, ${totals.invalidLines} invalid lines; roles: ${roles}. ` +
       `Wrote ${relative(ROOT, output).replace(/\\/g, "/")}.`,
   );
 }
