@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { site } from "@/content/site";
 import TraceTimeline, { type TimelineStep } from "@/components/trace/TraceTimeline";
 import {
@@ -68,6 +69,12 @@ function TraceSummary() {
   return (
     <section data-section="TraceSummary" aria-labelledby="trace-summary-heading" className="pt-16 sm:pt-24">
       <div className={CONTAINER}>
+        <Link
+          href="/"
+          className="mb-8 inline-flex items-center font-mono text-sm text-accent underline-offset-4 hover:underline"
+        >
+          ← Back to home
+        </Link>
         <Eyebrow index={1} label="Build trace" />
         <h1 id="trace-summary-heading" className="mt-3 text-4xl font-bold tracking-tight text-text sm:text-5xl md:text-6xl">
           How this site was built
@@ -77,6 +84,16 @@ function TraceSummary() {
           every step they took, with the commit each one produced.
         </p>
 
+        <aside className={`${CARD} mt-8 border-l-2 border-l-accent p-5 leading-relaxed text-text`}>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">Note</p>
+          <p className="mt-2 text-base font-medium">
+            Steps, results and commits are real. Cursor movement in the homepage tour is a visualization.
+          </p>
+          <p className="mt-2 text-xs text-muted">
+            Timestamps are recorded at step boundaries and approximate to within about a minute. Commit links work
+            once the branch is pushed to GitHub.
+          </p>
+        </aside>
         <dl className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-5">
           <StatTile value={totals.steps} label="Steps" />
           <StatTile value={totals.commits} label="Commits" />
@@ -91,11 +108,11 @@ function TraceSummary() {
               ))}
             </ul>
           </StatTile>
-          <StatTile value={totals.errors} label="Errors">
+          <StatTile value={totals.errors} label="Errors open">
             <p className="mt-3 text-xs text-muted">Steps left in an error state.</p>
           </StatTile>
-          <StatTile value={totals.fixed} label="Fixed">
-            <p className="mt-3 text-xs text-muted">Problems that occurred and were fixed.</p>
+          <StatTile value={totals.fixed} label="Errors fixed">
+            <p className="mt-3 text-xs text-muted">Errors that occurred during a step and were fixed.</p>
           </StatTile>
         </dl>
 
@@ -104,15 +121,6 @@ function TraceSummary() {
           {range && <> · {range}</>}
         </p>
 
-        <aside className={`${CARD} mt-8 border-l-2 border-l-accent p-5 text-sm leading-relaxed text-text`}>
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">Note</p>
-          <p className="mt-2">
-            These are real. Every step is an entry from <code className="text-accent">{trace.source}</code>, appended
-            by the orchestrating agent as the work happened, and every commit hash resolves to a real commit in this
-            repository. Timestamps were recorded at step boundaries and are approximate to within a minute or so.
-          </p>
-          <p className="mt-2 text-muted">Commit links point to GitHub and work once the branch is pushed.</p>
-        </aside>
       </div>
     </section>
   );
@@ -131,6 +139,7 @@ function TraceTimelineSection() {
     start: s.start,
     end: s.end,
     durationSeconds: s.durationSeconds,
+    hasCommit: s.git !== null || s.commit !== null,
   }));
 
   return (
@@ -141,8 +150,9 @@ function TraceTimelineSection() {
           Steps over time
         </h2>
         <p className="mt-3 max-w-2xl text-muted">
-          One bar per step, placed at its start time and sized by duration. Steps that ran in parallel sit on separate
-          rows. Hover or focus a bar for details.
+          One thin bar per step in time order, placed at its start time and sized by duration, coloured by role. A tick
+          above a bar marks a commit; a mark below it flags an error or a fixed error. Steps that ran in parallel sit
+          on separate rows. Hover or focus a bar for details.
         </p>
         <div className="mt-8">
           <TraceTimeline

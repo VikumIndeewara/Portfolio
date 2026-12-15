@@ -2,7 +2,6 @@
 
 import { useState, type KeyboardEvent } from "react";
 import {
-  ROLE_FILL_TEXT_COLOR,
   STATUS_COLORS,
   formatDuration,
   formatTimeUtc,
@@ -18,6 +17,7 @@ export interface TimelineStep {
   start: string;
   end: string;
   durationSeconds: number | null;
+  hasCommit: boolean;
 }
 
 interface TraceTimelineProps {
@@ -31,8 +31,6 @@ interface TraceTimelineProps {
 const MIN_STRIP_PX = 720;
 const MIN_BAR_PX = 6;
 const BAR_GAP_PX = 2;
-/** A direct id label is drawn only when the bar is at least this wide at minimum size. */
-const LABEL_MIN_PX = 30;
 const LANE_HEIGHT_PX = 40;
 const TICK_MINUTES = 5;
 const ACTION_MAX = 70;
@@ -41,7 +39,6 @@ interface Bar extends TimelineStep {
   leftPct: number;
   widthPct: number;
   lane: number;
-  showLabel: boolean;
 }
 
 function layoutBars(steps: TimelineStep[], t0: number, t1: number): { bars: Bar[]; lanes: number } {
@@ -69,7 +66,6 @@ function layoutBars(steps: TimelineStep[], t0: number, t1: number): { bars: Bar[
       leftPct,
       widthPct,
       lane,
-      showLabel: (widthPct / 100) * MIN_STRIP_PX >= LABEL_MIN_PX,
     };
   });
 
@@ -94,7 +90,7 @@ function StatusMarker({ status, className = "" }: { status: string; className?: 
   if (status === "error") {
     return (
       <svg viewBox="0 0 10 10" width={10} height={10} aria-hidden="true" className={className}>
-        <path d="M0 1h10L5 9.5z" fill={STATUS_COLORS.error} />
+        <path d="M5 0.5L10 9H0z" fill={STATUS_COLORS.error} />
       </svg>
     );
   }
@@ -106,6 +102,15 @@ function StatusMarker({ status, className = "" }: { status: string; className?: 
     );
   }
   return null;
+}
+
+/** Small vertical tick drawn above a bar whose step produced a commit. */
+function CommitTick({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 2 10" width={2} height={10} aria-hidden="true" className={className}>
+      <rect width="2" height="10" rx="1" fill="currentColor" />
+    </svg>
+  );
 }
 
 export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: TraceTimelineProps) {
@@ -127,23 +132,32 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
     <div>
       {/* Legend: always visible, labels in text ink. */}
       <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-text">
-        {roles.map(([role]) => (
-          <li key={role} className="flex items-center gap-2">
+        {roles.map(([role, count]) => (
+          <li key={role} data-role={role} className="flex items-center gap-2">
             <span
               aria-hidden="true"
               className="inline-block h-3 w-3 rounded-sm"
               style={{ backgroundColor: roleColor(role) }}
             />
             {role}
+            <span className="tabular-nums text-muted">
+              {count} {count === 1 ? "step" : "steps"}
+            </span>
           </li>
         ))}
+      </ul>
+      <ul className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-text">
+        <li className="flex items-center gap-2">
+          <CommitTick className="text-text" />
+          tick above: step made a commit
+        </li>
         <li className="flex items-center gap-2">
           <StatusMarker status="error" />
-          error
+          red mark below: error
         </li>
         <li className="flex items-center gap-2">
           <StatusMarker status="fixed" />
-          fixed
+          hollow red ring below: error that was fixed
         </li>
       </ul>
 
@@ -162,7 +176,7 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
               ))}
 
               {bars.map((bar) => {
-                const label = `${bar.id}, ${bar.role}, ${formatDuration(bar.durationSeconds)}, status ${bar.status}: ${bar.action}`;
+                const label = `${bar.id}, ${bar.role}, ${formatDuration(bar.durationSeconds)}, status ${bar.status}${bar.hasCommit ? ", committed" : ""}: ${bar.action}`;
                 return (
                   <button
                     key={bar.id}
@@ -181,22 +195,18 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
                       width: `max(${MIN_BAR_PX}px, calc(${bar.widthPct}% - ${BAR_GAP_PX}px))`,
                     }}
                   >
-                    <span className="flex h-3 justify-center">
-                      <StatusMarker status={bar.status} />
+                    {/* Above: commit tick. */}
+                    <span className="flex h-2.5 items-end justify-center text-text">
+                      {bar.hasCommit && <CommitTick />}
                     </span>
+                    {/* The step itself: a thin role-coloured bar. */}
                     <span
-                      className="mt-1 flex h-6 items-center justify-center overflow-hidden rounded transition-[filter] group-hover:brightness-110 group-focus-visible:brightness-110"
+                      className="mt-1 block h-2 rounded-full transition-[filter] group-hover:brightness-125 group-focus-visible:brightness-125"
                       style={{ backgroundColor: roleColor(bar.role) }}
-                    >
-                      {bar.showLabel && (
-                        <span
-                          aria-hidden="true"
-                          className="font-mono text-[11px] font-semibold"
-                          style={{ color: ROLE_FILL_TEXT_COLOR }}
-                        >
-                          {bar.id}
-                        </span>
-                      )}
+                    />
+                    {/* Below: error (solid) or fixed (hollow ring) mark. */}
+                    <span className="mt-1 flex h-2.5 items-start justify-center">
+                      <StatusMarker status={bar.status} />
                     </span>
                   </button>
                 );
@@ -238,7 +248,8 @@ export default function TraceTimeline({ steps, firstStart, lastEnd, byRole }: Tr
                 <p className="mt-1 leading-snug">{truncate(active.action, ACTION_MAX)}</p>
                 <p className="mt-1 flex items-center gap-1.5 font-mono text-muted">
                   <StatusMarker status={active.status} />
-                  {active.status} · {formatTimeUtc(active.start)}–{formatTimeUtc(active.end)} UTC
+                  {active.status}
+                  {active.hasCommit ? " · commit" : ""} · {formatTimeUtc(active.start)}–{formatTimeUtc(active.end)} UTC
                 </p>
               </div>
             )}
