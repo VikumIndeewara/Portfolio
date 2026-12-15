@@ -94,6 +94,8 @@ export interface Contact {
 export interface Footer {
   builtWith: string;
   backToTop: string;
+  /** Link to the /build-trace page. */
+  buildTrace: string;
 }
 
 /** Screen-reader-only and decorative labels used by components. */
@@ -238,6 +240,7 @@ export const site: Site = {
   footer: {
     builtWith: "Built with Next.js",
     backToTop: "Back to top",
+    buildTrace: "Build trace",
   },
 
   a11y: {

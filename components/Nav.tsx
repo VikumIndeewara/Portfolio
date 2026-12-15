@@ -1,7 +1,16 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentProps,
+} from "react";
 import { site, type SectionId } from "@/content/site";
 import { usePrefersReducedMotion } from "@/components/ui/usePrefersReducedMotion";
 
@@ -25,8 +34,11 @@ function useScrolled(): boolean {
 
 const NAV_IDS = new Set<string>(site.nav.map((l) => l.id));
 
-/** Tracks which nav section currently sits in the middle band of the viewport. */
-function useActiveSection(): SectionId | null {
+/**
+ * Tracks which nav section currently sits in the middle band of the viewport.
+ * Re-observes when the route changes, since the Nav persists across navigations.
+ */
+function useActiveSection(pathname: string): SectionId | null {
   const [active, setActive] = useState<SectionId | null>(null);
 
   useEffect(() => {
@@ -50,14 +62,29 @@ function useActiveSection(): SectionId | null {
 
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   return active;
 }
 
+type NavAnchorProps = Omit<ComponentProps<"a">, "href"> & { href: string; isHome: boolean };
+
+/**
+ * On the home page a plain anchor keeps native smooth in-page scrolling;
+ * elsewhere a Link navigates client-side to "/#id".
+ */
+function NavAnchor({ href, isHome, ...props }: NavAnchorProps) {
+  if (isHome) return <a href={href} {...props} />;
+  return <Link href={`/${href}`} {...props} />;
+}
+
 export default function Nav() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const scrolled = useScrolled();
-  const active = useActiveSection();
+  const observedActive = useActiveSection(pathname);
+  // Section highlighting only applies on the home page.
+  const active = isHome ? observedActive : null;
   const reduce = usePrefersReducedMotion();
   const [open, setOpen] = useState(false);
   const menuId = useId();
@@ -118,8 +145,9 @@ export default function Nav() {
     >
       <nav aria-label={site.a11y.primaryNav}>
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <a
+          <NavAnchor
             href="#top"
+            isHome={isHome}
             onClick={() => setOpen(false)}
             className="group flex min-h-11 items-center gap-2 font-semibold tracking-tight text-text"
           >
@@ -128,7 +156,7 @@ export default function Nav() {
               className="inline-block h-2 w-2 rounded-full bg-accent shadow-[0_0_12px_var(--accent)] transition-transform group-hover:scale-125"
             />
             {site.name}
-          </a>
+          </NavAnchor>
 
           {/* Desktop links */}
           <ul className="hidden items-center gap-1 md:flex">
@@ -136,8 +164,9 @@ export default function Nav() {
               const isActive = active === link.id;
               return (
                 <li key={link.id}>
-                  <a
+                  <NavAnchor
                     href={`#${link.id}`}
+                    isHome={isHome}
                     aria-current={isActive ? "location" : undefined}
                     className={`relative flex h-11 items-center px-3 font-mono text-sm transition-colors ${
                       isActive ? "text-text" : "text-muted hover:text-text"
@@ -152,7 +181,7 @@ export default function Nav() {
                         className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]"
                       />
                     )}
-                  </a>
+                  </NavAnchor>
                 </li>
               );
             })}
@@ -205,8 +234,9 @@ export default function Nav() {
                     const isActive = active === link.id;
                     return (
                       <li key={link.id}>
-                        <a
+                        <NavAnchor
                           href={`#${link.id}`}
+                          isHome={isHome}
                           onClick={() => setOpen(false)}
                           aria-current={isActive ? "location" : undefined}
                           className={`flex items-center gap-3 border-l-2 py-3 pl-4 font-mono text-sm transition-colors ${
@@ -216,7 +246,7 @@ export default function Nav() {
                           }`}
                         >
                           {link.label}
-                        </a>
+                        </NavAnchor>
                       </li>
                     );
                   })}

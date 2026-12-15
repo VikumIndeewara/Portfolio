@@ -105,6 +105,36 @@ function increment(obj, key) {
   obj[key] = (obj[key] ?? 0) + 1;
 }
 
+/**
+ * Turns a git remote URL into a browsable https URL with no credentials.
+ * Handles https://, ssh://, git:// and scp-style (git@host:owner/repo) forms.
+ */
+function normaliseRemoteUrl(raw) {
+  if (!raw) return null;
+  let url = raw.trim();
+  const scp = url.match(/^(?:[^@/\s]+@)?([^:/\s]+):(?!\/\/)(.+)$/);
+  if (scp) url = `https://${scp[1]}/${scp[2]}`;
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (!["https:", "http:", "ssh:", "git:"].includes(parsed.protocol)) return null;
+  const path = parsed.pathname.replace(/\/+$/, "").replace(/\.git$/, "");
+  if (!path || path === "/") return null;
+  // Rebuild from host + path only, which drops user:password@, port, query and hash.
+  return `https://${parsed.hostname}${path}`;
+}
+
+function remoteUrl() {
+  try {
+    return normaliseRemoteUrl(git(["remote", "get-url", "origin"]));
+  } catch {
+    return null;
+  }
+}
+
 function buildRepo(steps) {
   try {
     const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
@@ -117,7 +147,7 @@ function buildRepo(steps) {
         steps: steps.filter((s) => s.git?.hash === hash).map((s) => s.id),
       };
     });
-    return { branch, head, commits };
+    return { branch, head, remoteUrl: remoteUrl(), commits };
   } catch {
     return null;
   }

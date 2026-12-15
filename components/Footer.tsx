@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { site } from "@/content/site";
 import { ArrowUpIcon } from "@/components/ui/Icons";
@@ -25,13 +26,21 @@ export default function Footer() {
           </span>
           {site.footer.builtWith}
         </p>
-        <a
-          href="#top"
-          className="inline-flex min-h-11 items-center gap-1.5 uppercase tracking-[0.18em] transition-colors hover:text-accent"
-        >
-          {site.footer.backToTop}
-          <ArrowUpIcon className="h-3.5 w-3.5" />
-        </a>
+        <div className="flex items-center gap-6">
+          <Link
+            href="/build-trace"
+            className="inline-flex min-h-11 items-center uppercase tracking-[0.18em] transition-colors hover:text-accent"
+          >
+            {site.footer.buildTrace}
+          </Link>
+          <a
+            href="#top"
+            className="inline-flex min-h-11 items-center gap-1.5 uppercase tracking-[0.18em] transition-colors hover:text-accent"
+          >
+            {site.footer.backToTop}
+            <ArrowUpIcon className="h-3.5 w-3.5" />
+          </a>
+        </div>
       </div>
     </footer>
   );
