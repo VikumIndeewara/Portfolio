@@ -49,6 +49,8 @@ const EDGE = 16; // px from the viewport's right/bottom edge
 const GAP = 10; // clearance above the tour bar / replay button
 const SVG_W = 120;
 const SVG_H = 140;
+const DESKTOP_H = 148; // rendered character height (px), desktop
+const COMPACT_H = 80; // rendered character height (px), phones
 const COMPACT_QUERY = "(max-width: 479px)";
 
 type Stage = "watch" | "celebrate" | "wave" | "nod" | "exit";
@@ -74,12 +76,13 @@ const noise = (i: number, n: number): number => {
   return v - Math.floor(v);
 };
 
-const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
+const CONFETTI = Array.from({ length: 20 }, (_, i) => ({
   color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-  // biased left: the character sits against the right edge of the viewport
-  dx: (noise(i, 1) - 0.68) * 190,
-  up: 45 + noise(i, 2) * 55,
-  fall: 70 + noise(i, 3) * 50,
+  // fan out sideways (biased left: the character sits against the right edge);
+  // the speech bubble is layered above, so pieces pass behind it
+  dx: (i % 2 ? -1 : 0.45) * (40 + noise(i, 1) * 110),
+  up: 30 + noise(i, 2) * 60,
+  fall: 80 + noise(i, 3) * 60,
   rot: (noise(i, 4) - 0.5) * 720,
   w: 5 + noise(i, 5) * 4,
   h: 3 + noise(i, 6) * 5,
@@ -255,13 +258,13 @@ function Beaver({ blink, look, stage, armRef, headRef, size }: BeaverProps) {
           </g>
 
           {/* round glasses */}
-          <g stroke={OUTLINE} strokeWidth="2" fill="none">
+          <g stroke={OUTLINE} strokeWidth={sw} fill="none" strokeLinecap="round">
             <circle cx="48" cy="49" r="10" fill="rgba(186,230,253,0.14)" />
             <circle cx="72" cy="49" r="10" fill="rgba(186,230,253,0.14)" />
             <path d="M58 48 Q60 45.8 62 48" />
             <path d="M38 47 L32.5 44.5 M82 47 L87.5 44.5" />
           </g>
-          <path d="M41.5 37.4 L44 36.6" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+          <path d="M40.6 45.2 Q41.4 41.6 44.6 40.2" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" fill="none" opacity="0.75" />
 
           {/* nose, mouth, buck teeth */}
           <ellipse cx="60" cy="60" rx="5.6" ry="3.8" fill="#3b1d0a" stroke={OUTLINE} strokeWidth="1" />
@@ -309,7 +312,7 @@ function Beaver({ blink, look, stage, armRef, headRef, size }: BeaverProps) {
  */
 export default function SiteEngineer({ chapters, current, done, finish, onExited }: SiteEngineerProps) {
   const compact = useCompact();
-  const s = compact ? 80 / SVG_H : 1;
+  const s = (compact ? COMPACT_H : DESKTOP_H) / SVG_H;
   const size = { w: Math.round(SVG_W * s), h: Math.round(SVG_H * s) };
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -415,7 +418,8 @@ export default function SiteEngineer({ chapters, current, done, finish, onExited
       const ux = dx / len;
       const uy = dy / len;
       setLook((prev) => {
-        const next = { ex: +(ux * 2.4).toFixed(1), ey: +(uy * 2.1).toFixed(1), tilt: +(ux * 6 + uy * 2).toFixed(1) };
+        const q = (v: number, step: number) => Math.round(v / step) * step;
+        const next = { ex: q(ux * 2.4, 0.4), ey: q(uy * 2.1, 0.35), tilt: q(ux * 6 + uy * 2, 1) };
         return prev.ex === next.ex && prev.ey === next.ey && prev.tilt === next.tilt ? prev : next;
       });
     };
@@ -493,23 +497,23 @@ export default function SiteEngineer({ chapters, current, done, finish, onExited
     if (d === "skip") skipOrder.set(i, skipOrder.size);
   });
 
-  const fontSize = compact ? 10 : 11;
-  const paperW = compact ? 98 : 140;
+  const fontSize = compact ? 10 : 12;
+  const paperW = compact ? 98 : 158;
 
   const paper = (
     <div
       style={{
         position: "relative",
         width: paperW,
-        marginRight: compact ? -9 : -16,
-        marginBottom: compact ? 14 : 24,
-        padding: compact ? "9px 6px 5px" : "12px 8px 7px",
+        marginRight: compact ? -9 : -18,
+        marginBottom: compact ? 14 : 26,
+        padding: compact ? "9px 6px 5px" : "13px 9px 8px",
         background: PAPER,
         color: INK,
         borderRadius: 4,
         border: `1.5px solid ${OUTLINE}`,
         boxShadow: "0 6px 18px rgba(0,0,0,.45)",
-        transform: "rotate(-3deg)",
+        transform: "rotate(-2.5deg)",
         fontFamily: MONO,
         fontSize,
         lineHeight: 1.25,
@@ -535,7 +539,7 @@ export default function SiteEngineer({ chapters, current, done, finish, onExited
           display: "flex",
           justifyContent: "space-between",
           fontWeight: 700,
-          letterSpacing: 0.4,
+          letterSpacing: 0.5,
           borderBottom: `1px solid ${INK}`,
           paddingBottom: 2,
           marginBottom: 3,
@@ -575,7 +579,7 @@ export default function SiteEngineer({ chapters, current, done, finish, onExited
                   rx="1.5"
                   fill="none"
                   stroke={mark ? "#0e7490" : "#9ca3af"}
-                  strokeWidth="1.1"
+                  strokeWidth="1.3"
                 />
                 {mark ? <Tick delay={mark === "skip" ? (skipOrder.get(i) ?? 0) * SKIP_TICK_STAGGER : 0} /> : null}
               </svg>
@@ -599,6 +603,7 @@ export default function SiteEngineer({ chapters, current, done, finish, onExited
   );
 
   const bubbleScale = compact ? 0.8 : 1;
+  const cs = compact ? 0.8 : 1.1; // confetti spread/size
 
   return createPortal(
     <div
@@ -609,7 +614,8 @@ export default function SiteEngineer({ chapters, current, done, finish, onExited
         position: "fixed",
         right: EDGE,
         bottom,
-        zIndex: 9999,
+        // above the tour's cursor layer (.bt-layer, 9999), below the bar / replay button (10001)
+        zIndex: 10000,
         pointerEvents: "none",
         transition: "bottom .35s ease",
       }}
@@ -681,71 +687,22 @@ export default function SiteEngineer({ chapters, current, done, finish, onExited
             </AnimatePresence>
           </div>
 
-          {/* speech bubble, high enough to clear the popping hard hat */}
-          <div
-            style={{
-              position: "absolute",
-              right: 30 * s,
-              bottom: size.h + 26 * s,
-              transform: `scale(${bubbleScale})`,
-              transformOrigin: "bottom right",
-            }}
-          >
-            <AnimatePresence>
-              {stage === "celebrate" ? (
-                <motion.div
-                  key="speech"
-                  initial={{ opacity: 0, scale: 0.4, y: 8 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.7, transition: { duration: 0.2 } }}
-                  transition={{ type: "spring", stiffness: 420, damping: 18 }}
-                  style={{
-                    position: "relative",
-                    whiteSpace: "nowrap",
-                    padding: "5px 10px",
-                    borderRadius: 10,
-                    background: "#fff",
-                    color: INK,
-                    border: `1.5px solid ${OUTLINE}`,
-                    font: `700 13px/1.2 ${MONO}`,
-                    boxShadow: "0 4px 14px rgba(0,0,0,.35)",
-                  }}
-                >
-                  Built! <span style={{ color: "#059669" }}>✓</span>
-                  <span
-                    style={{
-                      position: "absolute",
-                      right: 10,
-                      bottom: -6,
-                      width: 10,
-                      height: 10,
-                      background: "#fff",
-                      borderRight: `1.5px solid ${OUTLINE}`,
-                      borderBottom: `1.5px solid ${OUTLINE}`,
-                      transform: "rotate(45deg)",
-                    }}
-                  />
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
-          </div>
-
           {/* confetti burst from the hard hat */}
           {stage === "celebrate" ? (
-            <div style={{ position: "absolute", left: 60 * s, top: 24 * s, width: 0, height: 0 }}>
+            <div style={{ position: "absolute", left: 60 * s, top: 24 * s, width: 0, height: 0, zIndex: 0 }}>
               {CONFETTI.map((c, i) => (
                 <motion.span
                   key={i}
                   data-se-confetti=""
                   initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
-                  animate={{ x: c.dx, y: [0, -c.up, -c.up + c.fall], rotate: c.rot, opacity: [1, 1, 0] }}
+                  animate={{ x: c.dx * cs, y: [0, -c.up * cs, (-c.up + c.fall) * cs], rotate: c.rot, opacity: [1, 1, 0] }}
                   transition={{ duration: 1.5, delay: 0.15 + c.delay, ease: "easeOut", times: [0, 0.35, 1] }}
                   style={{
                     position: "absolute",
-                    left: -c.w / 2,
-                    top: -c.h / 2,
-                    width: c.w,
-                    height: c.round ? c.w : c.h,
+                    left: (-c.w * cs) / 2,
+                    top: (-c.h * cs) / 2,
+                    width: c.w * cs,
+                    height: (c.round ? c.w : c.h) * cs,
                     borderRadius: c.round ? "50%" : 1,
                     background: c.color,
                   }}
@@ -755,6 +712,7 @@ export default function SiteEngineer({ chapters, current, done, finish, onExited
           ) : null}
 
           <motion.div
+            style={{ position: "relative", zIndex: 1, filter: "drop-shadow(0 6px 10px rgba(0,0,0,.45))" }}
             animate={
               stage === "celebrate"
                 ? { y: [0, -16, 0, -16, 0] }
@@ -769,10 +727,64 @@ export default function SiteEngineer({ chapters, current, done, finish, onExited
                   ? { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
                   : { duration: 0.2 }
             }
-            style={{ filter: "drop-shadow(0 6px 10px rgba(0,0,0,.45))" }}
           >
             <Beaver blink={blink} look={look} stage={stage} armRef={armRef} headRef={headRef} size={size} />
           </motion.div>
+          {/* speech bubble: above the confetti and the popping hard hat, kept on-screen */}
+          <div
+            style={{
+              position: "absolute",
+              right: compact ? 4 : 18 * s,
+              bottom: size.h + (compact ? 18 : 24) * s,
+              zIndex: 2,
+            }}
+          >
+            <AnimatePresence>
+              {stage === "celebrate" ? (
+                <motion.div
+                  key="speech"
+                  initial={{ opacity: 0, scale: 0.4, y: 8 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.7, transition: { duration: 0.2 } }}
+                  transition={{ type: "spring", stiffness: 420, damping: 18 }}
+                  style={{
+                    position: "relative",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: compact ? 5 : 7,
+                    whiteSpace: "nowrap",
+                    padding: compact ? "6px 11px" : "8px 15px",
+                    borderRadius: 12,
+                    background: "#fff",
+                    color: INK,
+                    border: `2px solid ${OUTLINE}`,
+                    font: `700 ${compact ? 13 : 16}px/1.15 ${MONO}`,
+                    letterSpacing: 0.2,
+                    boxShadow: "0 6px 18px rgba(0,0,0,.45)",
+                    transformOrigin: "bottom right",
+                  }}
+                >
+                  Built!
+                  <svg width={compact ? 13 : 16} height={compact ? 13 : 16} viewBox="0 0 16 16" style={{ display: "block" }}>
+                    <path d="M2.5 8.6 L6.3 12.2 L13.5 3.8" fill="none" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span
+                    style={{
+                      position: "absolute",
+                      right: compact ? 14 : 20,
+                      bottom: -7,
+                      width: 11,
+                      height: 11,
+                      background: "#fff",
+                      borderRight: `2px solid ${OUTLINE}`,
+                      borderBottom: `2px solid ${OUTLINE}`,
+                      transform: "rotate(45deg)",
+                    }}
+                  />
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+          </div>
         </div>
       </motion.div>
     </div>,
